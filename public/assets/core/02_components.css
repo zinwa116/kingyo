@@ -1,0 +1,107 @@
+.card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    min-width: 0;
+    overflow: hidden;
+}
+.card h2,
+.card h3 {
+    font-size: 19px;
+    margin-bottom: 16px;
+    padding: 2px 0 8px 10px;
+    border-left: 3px solid #e11d48;
+    border-bottom: 1px solid var(--border-light);
+}
+.current-box,
+.balance-area,
+.qr-area,
+.scan-qr-panel {
+    background-color: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+    font-size: 15px;
+    text-align: center;
+}
+.current-box {
+    text-align: left;
+}
+.note-text {
+    font-size: 13px;
+    color: var(--color-label);
+    margin: -6px 0 16px;
+}
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: var(--color-label);
+}
+input,
+select {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border: 1.5px solid #64748b;
+    border-radius: 6px;
+    font-size: 16px;
+    background-color: #ffffff;
+}
+input[type="radio"] {
+    width: auto;
+    margin: 0;
+}
+.radio-group {
+    display: flex;
+    gap: 20px;
+    margin: 14px 0;
+}
+.radio-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 0;
+    cursor: pointer;
+}
+button,
+.btn-primary,
+.btn-back,
+.btn-sub,
+.btn-qr-toggle,
+.btn-approve,
+.btn-resume,
+.btn-scan-qr,
+.btn-danger {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    margin: 12px auto 0;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    background-color: #1e40af;
+    color: #ffffff;
+    border: 1.5px solid #1e40af;
+    cursor: pointer;
+}
+button:hover,
+.btn-primary:hover,
+.btn-back:hover,
+.btn-sub:hover,
+.btn-qr-toggle:hover,
+.btn-approve:hover,
+.btn-resume:hover,
+.btn-scan-qr:hover {
+    background-color: #172554;
+    color: #ffffff;
+    border-color: #172554;
+}

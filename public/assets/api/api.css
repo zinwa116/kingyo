@@ -1,0 +1,40 @@
+.issued-box {
+    background-color: #ecfdf5;
+    color: #0f766e;
+    border: 1px solid #6ee7b7;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: bold;
+}
+.issued-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 6px;
+}
+.issued-key-text {
+    word-break: break-all;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.btn-copy-key {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 6px 14px;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+.btn-danger-sm {
+    background-color: #9f1239;
+    color: #ffffff;
+    border-color: #9f1239;
+}
+.btn-danger-sm:hover {
+    background-color: #881337;
+    color: #ffffff;
+    border-color: #881337;
+}

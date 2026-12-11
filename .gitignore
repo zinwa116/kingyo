@@ -1,0 +1,4 @@
+.env
+storage/*.lock
+.DS_Store
+Thumbs.db

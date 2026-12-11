@@ -1,0 +1,88 @@
+.table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+.table-scroll .ledger-table {
+    min-width: 720px;
+}
+.ledger-table th,
+.ledger-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-light);
+    text-align: left;
+    white-space: nowrap;
+}
+.ledger-table th {
+    background-color: #f8fafc;
+    color: var(--color-label);
+    font-weight: bold;
+    font-size: 14px;
+}
+.ledger-table th.num,
+.ledger-table td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.amount-debit,
+.amount-minus {
+    color: var(--color-danger);
+}
+.amount-credit,
+.amount-plus {
+    color: var(--color-accent);
+    font-weight: bold;
+}
+.table-empty {
+    text-align: center;
+    color: var(--color-label);
+    padding: 20px 14px;
+}
+.ledger-table .inline-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 8px;
+}
+.ledger-table select,
+.ledger-table button {
+    width: auto;
+    padding: 6px 12px;
+    margin: 0;
+    font-size: 13px;
+}
+.ledger-table th.bs-sec-th {
+    background-color: #e2e8f0;
+    color: var(--color-text);
+}
+.ledger-table tr.bs-total-row th {
+    border-top: 2px solid var(--border-color);
+    font-weight: bold;
+}
+.pager {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 15px;
+}
+.pager a,
+.pager strong {
+    display: inline-block;
+    padding: 4px 10px;
+    margin: 0 2px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    text-decoration: none;
+    color: var(--color-text);
+    background-color: #ffffff;
+}
+.pager strong {
+    background-color: #fff1f2;
+    color: var(--color-primary-dark);
+    border-color: var(--color-primary);
+}

@@ -1,0 +1,21 @@
+<div class="card">
+    <h2>取引明細（通帳）</h2>
+    <div class="table-scroll">
+        <table class="ledger-table" aria-label="取引明細（通帳）">
+            <thead>
+                <tr>
+                    <th scope="col">日時</th>
+                    <th scope="col">口座番号</th>
+                    <th scope="col">お取引先</th>
+                    <th scope="col" class="num">金額</th>
+                    <th scope="col">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{HISTORY_ROWS}}
+            </tbody>
+        </table>
+    </div>
+    {{PAGINATION}}
+</div>
+<script src="{{BASE_PATH}}/assets/bank/jsQR.js?v=1"></script>

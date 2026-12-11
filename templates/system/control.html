@@ -1,0 +1,26 @@
+{{ERROR_BLOCK}}
+{{NOTICE_BLOCK}}
+<div class="card">
+    <h3>システム緊急メンテナンス</h3>
+    <div class="current-box">
+        稼働状況：<span class="status-badge {{STOP_CLASS}}">{{STOP_STATUS}}</span>
+    </div>
+    <p class="note-text">異常な連続アクセスや不正決済を検知した際、銀行全体の全業務を即時遮断してメンテナンス画面に切り替えます。</p>
+    <form method="post" data-confirm="「{{STOP_BTN_LABEL}}」を実行します。よろしいですか？">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <input type="hidden" name="action" value="{{STOP_ACTION}}">
+        <button type="submit" class="{{STOP_BTN_CLASS}}">{{STOP_BTN_LABEL}}</button>
+    </form>
+</div>
+<div class="card">
+    <h3>イベント会場用・登録＆ログイン制限解除</h3>
+    <div class="current-box">
+        制限状態：<span class="status-badge {{EVENT_CLASS}}">{{EVENT_STATUS}}</span>
+    </div>
+    <p class="note-text">イベント会場の共有Wi-Fi（同一IP）から複数のPC・スマホで一斉に口座開設やログインを行う際、IP試行回数ロックを解除し入力ルールを緩和します。</p>
+    <form method="post" data-confirm="「{{EVENT_BTN_LABEL}}」を実行します。よろしいですか？">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <input type="hidden" name="action" value="{{EVENT_ACTION}}">
+        <button type="submit" class="{{EVENT_BTN_CLASS}}">{{EVENT_BTN_LABEL}}</button>
+    </form>
+</div>

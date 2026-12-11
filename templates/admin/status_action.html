@@ -1,0 +1,13 @@
+<form method="post" action="{{BASE_PATH}}/office" class="inline-form" data-confirm="口座番号 {{TARGET_ID}}（{{TARGET_NAME}}）の仮パスワードを発行しますか？">
+    <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+    <input type="hidden" name="action" value="temp_password">
+    <input type="hidden" name="target_id" value="{{TARGET_ID}}">
+    <button type="submit" class="btn-sub" aria-label="口座番号 {{TARGET_ID}}（{{TARGET_NAME}}）の仮PW発行">仮PW発行</button>
+</form>
+<form method="post" action="{{BASE_PATH}}/office" class="inline-form" data-confirm="口座番号 {{TARGET_ID}}（{{TARGET_NAME}}）を「{{BTN_LABEL}}」にしますか？">
+    <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+    <input type="hidden" name="action" value="status">
+    <input type="hidden" name="target_id" value="{{TARGET_ID}}">
+    <input type="hidden" name="new_status" value="{{NEW_STATUS}}">
+    <button type="submit" class="{{BTN_CLASS}}" aria-label="口座番号 {{TARGET_ID}}（{{TARGET_NAME}}）を{{BTN_LABEL}}">{{BTN_LABEL}}</button>
+</form>

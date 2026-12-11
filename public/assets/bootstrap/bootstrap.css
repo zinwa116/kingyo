@@ -1,0 +1,13 @@
+.auth-logo {
+    pointer-events: none;
+}
+.notice {
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+.hash-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #a7f3d0;
+    font-size: 13px;
+}

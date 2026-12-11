@@ -1,0 +1,103 @@
+<?php
+declare(strict_types=1);
+
+if (!defined('MODULES_DIR')) {
+    http_response_code(403);
+    exit('Direct access forbidden.');
+}
+
+function auth_ensure_rate_limit_table(PDO $pdo): void
+{
+    $sql = <<<SQL
+CREATE TABLE IF NOT EXISTS login_rate_limits (
+    ip_hash CHAR(64) PRIMARY KEY,
+    fail_count INT UNSIGNED NOT NULL DEFAULT 0,
+    locked_until DATETIME(6) NULL,
+    updated_at DATETIME(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+SQL;
+    $pdo->exec($sql);
+}
+
+#[\NoDiscard]
+function auth_get_client_ip_hash(array $env): string
+{
+    $salt = '';
+    $ip = '';
+    $salt = (string)($env['DB_NAME'] ?? 'system_bank') . '|' . (string)($env['BANK_CODE'] ?? '0001');
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+    return hash('sha256', $salt . '|' . $ip);
+}
+
+#[\NoDiscard]
+function auth_is_ip_locked(PDO $pdo, string $ipHash): bool
+{
+    $sql = 'SELECT 1 FROM login_rate_limits WHERE ip_hash = :ip AND locked_until IS NOT NULL AND locked_until > NOW(6) LIMIT 1';
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':ip' => $ipHash]);
+    return ($stmt->fetchColumn() !== false);
+}
+
+function auth_record_login_failure(PDO $pdo, string $ipHash): void
+{
+    $sql = <<<SQL
+INSERT INTO login_rate_limits (ip_hash, fail_count, locked_until, updated_at)
+VALUES (:ip, 1, NULL, NOW(6))
+ON DUPLICATE KEY UPDATE
+    fail_count = IF(locked_until IS NOT NULL AND locked_until <= NOW(6), 1, fail_count + 1),
+    locked_until = IF(
+        IF(locked_until IS NOT NULL AND locked_until <= NOW(6), 1, fail_count + 1) >= 5,
+        COALESCE(IF(locked_until > NOW(6), locked_until, NULL), DATE_ADD(NOW(6), INTERVAL 15 MINUTE)),
+        NULL
+    ),
+    updated_at = NOW(6)
+SQL;
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':ip' => $ipHash]);
+}
+
+#[\NoDiscard]
+function auth_process_register(PDO $pdo, string $loginId, string $nickname, string $password, string $passwordConfirm, bool $isRelaxed): string
+{
+    $idPattern = $isRelaxed ? '/^[a-zA-Z0-9_-]{4,32}$/' : '/^[a-zA-Z0-9_-]{8,32}$/';
+    $minPass = $isRelaxed ? 6 : 12;
+    $hash = '';
+    if (preg_match($idPattern, $loginId) !== 1) { return 'ログインIDの形式が正しくありません。'; }
+    if (mb_strlen($nickname, 'UTF-8') < 1 || mb_strlen($nickname, 'UTF-8') > 50) { return 'ニックネームは1〜50文字で入力してください。'; }
+    if (strlen($password) < $minPass || $password !== $passwordConfirm) { return 'パスワードが短すぎるか、確認用と一致しません。'; }
+
+    $sqlCheck = 'SELECT id FROM accounts WHERE login_id = :login_id LIMIT 1';
+    $stmt = $pdo->prepare($sqlCheck);
+    $stmt->execute([':login_id' => $loginId]);
+    if ($stmt->fetch() !== false) { return 'そのログインIDはすでに使用されています。'; }
+
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+    $sqlIns = 'INSERT INTO accounts (login_id, nickname, role_rank, auth_hash, must_change_password, status, created_at, updated_at) VALUES (:id, :nick, 0, :hash, 0, :st, NOW(6), NOW(6))';
+    $ins = $pdo->prepare($sqlIns);
+    $ins->execute([':id' => $loginId, ':nick' => $nickname, ':hash' => $hash, ':st' => 'pending']);
+    return '';
+}
+
+#[\NoDiscard]
+function auth_attempt_login(PDO $pdo, string $ipHash, string $loginId, string $password, bool $isEventOpen = false): array
+{
+    $dummyHash = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+    $sqlSel = 'SELECT id, nickname, role_rank, auth_hash, must_change_password, status FROM accounts WHERE login_id = :id LIMIT 1';
+    $stmt = $pdo->prepare($sqlSel);
+    $stmt->execute([':id' => $loginId]);
+    $acc = $stmt->fetch(PDO::FETCH_ASSOC);
+    $targetHash = ($acc !== false && (int)$acc['id'] > 0) ? (string)$acc['auth_hash'] : $dummyHash;
+    $isValid = password_verify($password, $targetHash);
+
+    if ($acc === false || (int)$acc['id'] === 0 || !$isValid) {
+        if (!$isEventOpen) { auth_record_login_failure($pdo, $ipHash); }
+        return ['ok' => false, 'error' => 'ログインIDまたはパスワードが正しくありません。'];
+    }
+    if ($acc['status'] === 'pending') { return ['ok' => false, 'error' => 'この口座は現在「承認待ち」です。行員の承認後にログインできます。']; }
+    if ($acc['status'] === 'frozen') { return ['ok' => false, 'error' => 'この口座は凍結されています。窓口へお問い合わせください。']; }
+
+    $sqlDel = 'DELETE FROM login_rate_limits WHERE ip_hash = :ip';
+    $del = $pdo->prepare($sqlDel);
+    $del->execute([':ip' => $ipHash]);
+    return ['ok' => true, 'account_id' => (int)$acc['id'], 'nickname' => $acc['nickname'], 'role_rank' => (int)$acc['role_rank'], 'must_change_password' => (int)$acc['must_change_password']];
+}

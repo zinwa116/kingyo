@@ -1,0 +1,28 @@
+{{ERROR_BLOCK}}
+{{NOTICE_BLOCK}}
+{{PRESIDENT_BLOCK}}
+<div class="card">
+    <h3>口座検索・一覧管理</h3>
+    <form method="get" action="{{BASE_PATH}}/office" class="search-form">
+        <input type="text" name="q" value="{{SEARCH}}" maxlength="50" aria-label="口座番号またはニックネームで検索" placeholder="口座番号またはニックネームで検索">
+        <button type="submit">検索</button>
+        <a href="{{BASE_PATH}}/office" class="btn-sub">クリア</a>
+    </form>
+    <div class="table-scroll">
+        <table class="ledger-table" aria-label="口座検索・一覧管理">
+            <thead>
+                <tr>
+                    <th scope="col">口座番号</th>
+                    <th scope="col">ニックネーム</th>
+                    <th scope="col">役割</th>
+                    <th scope="col" class="num">残高</th>
+                    <th scope="col">状態</th>
+                    <th scope="col">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{ACCOUNT_ROWS}}
+            </tbody>
+        </table>
+    </div>
+</div>

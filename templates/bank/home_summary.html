@@ -1,0 +1,29 @@
+{{ERROR_BLOCK}}
+{{NOTICE_BLOCK}}
+<div class="card">
+    <div class="acc-head">
+        <div>
+            <div class="label">ニックネーム</div>
+            <div class="nick"><strong>{{NICKNAME}}</strong>{{HONORIFIC}} <span class="badge {{RANK_CLASS}}">{{RANK_LABEL}}</span></div>
+        </div>
+        <div class="meta-right">
+            <div class="label">口座番号</div>
+            <div class="acc-num-row">
+                <strong id="my-account-no" class="acc-num">{{ACCOUNT_NO}}</strong>
+                <button type="button" id="btn-copy-acc" class="btn-copy-sm" aria-label="口座番号をコピー">コピー</button>
+            </div>
+        </div>
+    </div>
+    <div id="balance-area" class="balance-area">
+        <div class="label">現在の残高</div>
+        <div class="balance">{{BALANCE}} <span>円</span></div>
+    </div>
+    <div id="qr-area" class="qr-area" hidden>
+        <div class="label">受取用マイQRコード（口座番号：{{ACCOUNT_NO}}）</div>
+        <div id="my-qr-box" class="my-qr-box"></div>
+        <div class="label">※表示中は残高を非表示にしています</div>
+    </div>
+    <div class="qr-toggle-wrap">
+        <button type="button" class="btn-qr-toggle" id="btn-toggle-qr" aria-expanded="false" aria-controls="qr-area">受取用QRコードを表示（残高を隠す）</button>
+    </div>
+</div>

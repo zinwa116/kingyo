@@ -1,0 +1,20 @@
+<div class="auth-screen auth-login">
+    <div class="card">
+        <img src="assets/img/logo.svg" alt="{{BANK_NAME}}" class="auth-logo">
+        {{TEST_MODE_NOTICE}}
+        {{NOTICE_BLOCK}}
+        {{ERROR_BLOCK}}
+        <form method="post" action="login">
+            <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+            <label for="login_id">ログインID</label>
+            <input type="text" id="login_id" name="login_id" required autocomplete="username">
+            <label for="password">パスワード</label>
+            <input type="password" id="password" name="password" required autocomplete="current-password">
+            <button type="submit" class="btn-primary">ログイン</button>
+        </form>
+        <div class="auth-switch">
+            <p class="auth-switch-note">はじめてご利用の方はこちら</p>
+            <a href="register" class="auth-switch-link">新規口座開設はこちら</a>
+        </div>
+    </div>
+</div>

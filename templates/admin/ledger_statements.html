@@ -1,0 +1,96 @@
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">総資産額（Total Assets）</div>
+        <div class="kpi-val">{{KPI_TOTAL_ASSETS}}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">顧客預金残高（普通預金）</div>
+        <div class="kpi-val">{{KPI_CUSTOMER_DEPOSITS}}</div>
+    </div>
+    <div class="kpi-card {{KPI_NET_INCOME_CLS}}">
+        <div class="kpi-label">当期純利益（Net Income）</div>
+        <div class="kpi-val">{{KPI_NET_INCOME}}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">自己資本比率（Capital Ratio）</div>
+        <div class="kpi-val">{{KPI_EQUITY_RATIO}}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>貸借対照表（バランスシート / B/S）</h2>
+    <div class="bs-grid">
+        <div class="table-scroll">
+            <table class="ledger-table" aria-label="貸借対照表（資産の部）">
+                <thead>
+                    <tr><th colspan="2" scope="colgroup" class="bs-sec-th">資産の部（借方）</th></tr>
+                </thead>
+                <tbody>
+                    {{BS_ASSET_ROWS}}
+                </tbody>
+                <tfoot>
+                    <tr class="bs-total-row">
+                        <th scope="row">資産の部 合計</th>
+                        <th class="num">{{BS_TOTAL_ASSETS}}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="table-scroll">
+            <table class="ledger-table" aria-label="貸借対照表（負債・純資産の部）">
+                <thead>
+                    <tr><th colspan="2" scope="colgroup" class="bs-sec-th">負債の部（貸方）</th></tr>
+                </thead>
+                <tbody>
+                    {{BS_LIAB_ROWS}}
+                    <tr>
+                        <th scope="row">負債の部 合計</th>
+                        <th class="num">{{BS_TOTAL_LIAB}}</th>
+                    </tr>
+                    <tr><th colspan="2" scope="colgroup" class="bs-sec-th">純資産の部（貸方）</th></tr>
+                    {{BS_EQUITY_ROWS}}
+                    <tr>
+                        <th scope="row">純資産の部 合計</th>
+                        <th class="num">{{BS_TOTAL_EQUITY}}</th>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr class="bs-total-row">
+                        <th scope="row">負債・純資産 合計</th>
+                        <th class="num">{{BS_TOTAL_LIAB_EQ}}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>損益計算書（プロフィット＆ロス / P/L）</h2>
+    <div class="table-scroll pl-scroll">
+        <table class="ledger-table" aria-label="損益計算書（P/L）">
+            <thead>
+                <tr><th colspan="2" scope="colgroup" class="bs-sec-th">経常収益の部</th></tr>
+            </thead>
+            <tbody>
+                {{PL_REV_ROWS}}
+                <tr>
+                    <th scope="row">経常収益 合計</th>
+                    <th class="num">{{PL_TOTAL_REV}}</th>
+                </tr>
+                <tr><th colspan="2" scope="colgroup" class="bs-sec-th">経常費用の部</th></tr>
+                {{PL_EXP_ROWS}}
+                <tr>
+                    <th scope="row">経常費用 合計</th>
+                    <th class="num">{{PL_TOTAL_EXP}}</th>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr class="bs-total-row">
+                    <th scope="row">当期純利益（経常収益 − 経常費用）</th>
+                    <th class="num {{PL_NET_INCOME_CLS}}">{{PL_NET_INCOME}}</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,49 @@
+.badge {
+    padding: 3px 10px;
+    letter-spacing: 0.04em;
+}
+.badge-restricted {
+    background-color: #be123c;
+    color: #ffffff;
+    border-color: #9f1239;
+}
+.badge-customer {
+    background-color: #e2e8f0;
+    color: #334155;
+    border-color: #94a3b8;
+}
+.badge-r10 {
+    background-color: #9a3412;
+    color: #ffffff;
+    border-color: #7c2d12;
+}
+.badge-r20 {
+    background-color: #475569;
+    color: #ffffff;
+    border-color: #1e293b;
+}
+.badge-r30 {
+    background-color: #a16207;
+    color: #ffffff;
+    border-color: #854d0e;
+}
+.badge-r40 {
+    background-color: #0369a1;
+    color: #ffffff;
+    border-color: #075985;
+}
+.badge-r50 {
+    background-color: #6b21a8;
+    color: #fef08a;
+    border-color: #eab308;
+}
+.badge-staff {
+    background-color: #0f766e;
+    color: #ffffff;
+    border-color: #115e59;
+}
+.badge-executive {
+    background-color: #0f172a;
+    color: #facc15;
+    border-color: #eab308;
+}

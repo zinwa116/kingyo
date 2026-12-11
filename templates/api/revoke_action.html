@@ -1,0 +1,6 @@
+<form method="post" action="{{BASE_PATH}}/api_mgmt" class="inline-form" data-confirm="APIキー（ID: {{KEY_ID}}）を失効させますか？失効するとこのキーでの外部連携は即座に停止します。">
+    <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+    <input type="hidden" name="action" value="revoke">
+    <input type="hidden" name="key_id" value="{{KEY_ID}}">
+    <button type="submit" class="btn-danger-sm" aria-label="APIキー（ID: {{KEY_ID}}）を失効">失効</button>
+</form>

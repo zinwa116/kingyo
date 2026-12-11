@@ -1,0 +1,21 @@
+<div class="card">
+    <h2>お振り込み・お支払い（{{FEE_INFO}}）</h2>
+    <div class="qr-scan-bar">
+        <button type="button" class="btn-scan-qr" id="btn-scan-qr" aria-expanded="false" aria-controls="scan-qr-panel">QR読取</button>
+    </div>
+    <form method="post" action="{{BASE_PATH}}/home" class="transfer-form" data-confirm="{RECIPIENT} へ {AMOUNT} を振り込みます。よろしいですか？">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <input type="hidden" name="action" value="transfer">
+        <div id="scan-qr-panel" class="scan-qr-panel" hidden>
+            <video id="qr-video" class="qr-video" playsinline></video>
+            <div id="qr-scan-status" class="qr-scan-status" aria-live="polite"></div>
+            <button type="button" class="btn-close-scan" id="btn-close-scan">カメラを閉じる</button>
+        </div>
+        <label for="to_account_id">振込先口座番号（数字）</label>
+        <input type="number" id="to_account_id" name="to_account_id" inputmode="numeric" min="1" step="1" required placeholder="例：2">
+        <div id="recipient-name-preview" class="recipient-preview" aria-live="polite"></div>
+        <label for="amount">送金額（円）</label>
+        <input type="number" id="amount" name="amount" inputmode="numeric" min="1" max="1000000000000" step="1" required placeholder="例：100">
+        <button type="submit">お振り込みを実行する</button>
+    </form>
+</div>

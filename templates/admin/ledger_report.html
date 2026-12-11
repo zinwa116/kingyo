@@ -1,0 +1,48 @@
+{{ERROR_BLOCK}}
+{{NOTICE_BLOCK}}
+{{FINANCIAL_STATEMENTS}}
+<div class="card">
+    <h2>合計残高試算表（B/S・P/L 勘定科目別集計）</h2>
+    <div class="table-scroll">
+        <table class="ledger-table" aria-label="合計残高試算表">
+            <thead>
+                <tr>
+                    <th scope="col">勘定科目</th>
+                    <th scope="col" class="num">借方累計</th>
+                    <th scope="col" class="num">貸方累計</th>
+                    <th scope="col" class="num">現在残高</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{TB_ROWS}}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row">合計（貸借一致検算）</th>
+                    <th class="num">{{TOT_DEBIT}} 円</th>
+                    <th class="num">{{TOT_CREDIT}} 円</th>
+                    <th class="num">一致</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+<div class="card">
+    <h2>日次締め検算・改ざん検知ハッシュ連鎖</h2>
+    {{CLOSE_FORM}}
+    <div class="table-scroll">
+        <table class="ledger-table" aria-label="日次締め検算・改ざん検知ハッシュ連鎖">
+            <thead>
+                <tr>
+                    <th scope="col">勘定日</th>
+                    <th scope="col" class="num">総預金残高</th>
+                    <th scope="col">確定ハッシュ（SHA-256）</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{CLOSING_ROWS}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{ENTRIES_CARD}}

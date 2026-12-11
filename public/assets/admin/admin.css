@@ -1,0 +1,102 @@
+.search-form {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    margin-bottom: 24px;
+    max-width: 540px;
+}
+form.search-form input[type="text"] {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+}
+.search-form button,
+.search-form a,
+.search-form a.btn-sub,
+.card > .inline-form label,
+.card > .inline-form input,
+.card > .inline-form button {
+    width: auto;
+    white-space: nowrap;
+    padding: 10px 18px;
+    margin: 0;
+    flex-shrink: 0;
+}
+.card > .inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 20px;
+    max-width: none;
+}
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.kpi-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-left: 3px solid var(--color-primary);
+    border-radius: 10px;
+    padding: 16px;
+}
+.kpi-card.kpi-accent {
+    border-left-color: var(--color-accent);
+}
+.kpi-card.kpi-danger {
+    border-left-color: var(--color-danger);
+}
+.kpi-label {
+    font-size: 13px;
+    color: var(--color-label);
+    margin-bottom: 6px;
+}
+.kpi-val {
+    font-size: 24px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+.bs-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+.bs-grid > div {
+    min-width: 0;
+}
+.card .bs-grid .table-scroll .ledger-table,
+.card .pl-scroll .ledger-table {
+    min-width: 0;
+}
+@media (min-width: 768px) {
+    .bs-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .card .pl-scroll {
+        max-width: 380px;
+    }
+}
+.history-pager {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 14px;
+}
+.pager-btn {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background-color: #ffffff;
+    color: var(--color-text);
+    text-decoration: none;
+}
+.pager-btn.disabled {
+    color: #94a3b8;
+    background-color: #f8fafc;
+}

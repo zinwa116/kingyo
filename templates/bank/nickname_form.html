@@ -1,0 +1,23 @@
+<div class="card">
+    <h2>ニックネーム変更</h2>
+    {{ERROR_BLOCK}}
+    {{NOTICE_BLOCK}}
+    <div class="current-box">
+        現在のニックネーム：<strong>{{NICKNAME}}</strong>
+    </div>
+    <form method="post" action="{{BASE_PATH}}/nickname">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <div class="help-row">
+            <label for="nickname">新しいニックネーム（公開用）</label>
+            <details class="help-tip">
+                <summary aria-label="ニックネームの入力ルールを表示">？</summary>
+                <p>1〜50文字で自由に入力できます。振込相手や通帳に表示される名前です（過去の通帳履歴の表示名も新しいニックネームに切り替わります）。</p>
+            </details>
+        </div>
+        <input type="text" id="nickname" name="nickname" required maxlength="50">
+        <button type="submit" class="btn-primary">ニックネームを変更する</button>
+    </form>
+    <div class="back-link-row">
+        <a href="{{BASE_PATH}}/home">← マイページへ戻る</a>
+    </div>
+</div>

@@ -1,0 +1,24 @@
+</main>
+    <footer class="site-footer">
+        <p>&copy; 2026 {{BANK_NAME}}</p>
+    </footer>
+    <div id="site-qr-modal" class="qr-modal" hidden>
+        <div class="qr-modal-card">
+            <h2 class="qr-modal-title">{{BANK_NAME}} サイトQR</h2>
+            <p class="qr-modal-desc">スマホのカメラで読み取ってアクセスできます</p>
+            <div class="qr-modal-frame">
+                <div id="site-qr-box" class="my-qr-box"></div>
+            </div>
+            <div id="site-qr-url" class="qr-modal-url"></div>
+            <div class="qr-modal-actions">
+                <button type="button" id="btn-copy-site-qr" class="btn-approve">URLをコピーする</button>
+                <button type="button" id="btn-close-site-qr" class="btn-sub">画面を閉じる</button>
+            </div>
+        </div>
+    </div>
+    <script src="assets/core/qrcode.min.js"></script>
+    <script src="assets/core/site_qr.js?v=63"></script>
+    <script src="assets/core/ui_enhance.js?v=1"></script>
+    <script src="assets/core/form_guard.js?v=1"></script>
+</body>
+</html>

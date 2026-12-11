@@ -1,0 +1,93 @@
+<?php
+declare(strict_types=1);
+
+if (!defined('MODULES_DIR')) {
+    http_response_code(403);
+    exit('Direct access forbidden.');
+}
+
+require_once MODULES_DIR . '/core/nav.php';
+require_once MODULES_DIR . '/core/view.php';
+require_once MODULES_DIR . '/bank/view_home.php';
+
+#[\NoDiscard]
+function bank_esc(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+}
+
+#[\NoDiscard]
+function bank_build_nav(int $roleRank): string
+{
+    return core_build_nav($roleRank);
+}
+
+function bank_render_page(PDO $pdo, array $env, int $accountId, string $page, int $pageNum, string $error, string $notice): void
+{
+    if ($page === 'nickname' || $page === 'password') {
+        bank_render_sub_settings($pdo, $env, $accountId, $page, $error, $notice);
+        return;
+    }
+    bank_render_home_screen($pdo, $env, $accountId, $pageNum, $error, $notice);
+}
+
+function bank_render_sub_settings(PDO $pdo, array $env, int $accountId, string $page, string $error, string $notice): void
+{
+    $sql = '';
+    $stmt = null;
+    $row = false;
+    $nickname = '';
+    $roleRank = 0;
+    $mustChangePw = 0;
+    $csrf = '';
+    $isRelaxed = false;
+    $pwMinLen = '12';
+    $title = '';
+    $tplFile = '';
+    $tplPath = '';
+    $rawTpl = false;
+    $errHtml = '';
+    $notHtml = '';
+    $navHtml = '';
+    $body = '';
+
+    $sql = 'SELECT nickname, role_rank, must_change_password FROM accounts WHERE id = :id LIMIT 1';
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':id' => $accountId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($row !== false) {
+        $nickname = bank_esc((string)$row['nickname']);
+        $roleRank = (int)$row['role_rank'];
+        $mustChangePw = (int)$row['must_change_password'];
+    } else {
+        $nickname = bank_esc((string)($_SESSION['nickname'] ?? ''));
+        $roleRank = (int)($_SESSION['role_rank'] ?? 0);
+    }
+
+    $csrf = bank_esc((string)($_SESSION['bank_csrf'] ?? ''));
+    $isRelaxed = (($env['APP_ENV'] ?? '') === 'local') || is_file(STORAGE_DIR . '/event_open.lock');
+    $pwMinLen = $isRelaxed ? '6' : '12';
+
+    $title = ($page === 'nickname') ? 'ニックネーム変更' : 'パスワード変更';
+    $tplFile = ($page === 'nickname') ? '/bank/nickname_form.html' : '/bank/password_form.html';
+    $tplPath = TEMPLATES_DIR . $tplFile;
+    $rawTpl = is_file($tplPath) ? file_get_contents($tplPath) : false;
+    if ($rawTpl === false) {
+        throw new RuntimeException('Template not found: ' . $tplFile);
+    }
+
+    $errHtml = ($error !== '') ? '<div class="error">' . bank_esc($error) . '</div>' : '';
+    $notHtml = ($notice !== '') ? '<div class="notice">' . bank_esc($notice) . '</div>' : '';
+    $navHtml = ($mustChangePw === 1) ? '' : bank_build_nav($roleRank);
+
+    $body = strtr($rawTpl, [
+        '{{ERROR_BLOCK}}' => $errHtml,
+        '{{NOTICE_BLOCK}}' => $notHtml,
+        '{{NICKNAME}}' => $nickname,
+        '{{CSRF_TOKEN}}' => $csrf,
+        '{{PW_MIN_LEN}}' => $pwMinLen,
+    ]);
+    core_render_layout($env, $title, $navHtml, $body);
+}
+

@@ -1,0 +1,18 @@
+<div class="card">
+    <h3>通貨の総発行量（頭取専用）</h3>
+    <div class="current-box">
+        総発行残高：<strong>{{TOTAL_SUPPLY}} 円</strong>（開設口座数：{{ACCOUNT_COUNT}} 口座）<br>
+        当行保有分（金庫）：{{PRES_SUPPLY}} 円 ／ 市中流通分（預金残高）：{{USER_SUPPLY}} 円
+    </div>
+    <form method="post" action="{{BASE_PATH}}/office" data-confirm="{AMOUNT} の通貨発行量を変更します。よろしいですか？">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <input type="hidden" name="action" value="supply">
+        <div class="radio-group" role="radiogroup" aria-label="通貨発行量の変更種別">
+            <label><input type="radio" name="mode" value="add" checked> 追加発行（＋増やす）</label>
+            <label><input type="radio" name="mode" value="sub"> 回収・償却（－減らす）</label>
+        </div>
+        <label for="supply_amount">金額（円）</label>
+        <input type="number" id="supply_amount" name="amount" inputmode="numeric" min="1" max="1000000000000" step="1" placeholder="金額（円）" required>
+        <button type="submit" class="btn-primary">発行量を変更する</button>
+    </form>
+</div>

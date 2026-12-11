@@ -1,0 +1,49 @@
+{{ERROR_BLOCK}}
+{{NOTICE_BLOCK}}
+{{ISSUED_BOX}}
+<div class="card">
+    <h3>API通信パフォーマンス監視</h3>
+    <div class="current-box">
+        平均応答時間：<strong>{{PERF_AVG}} ms</strong>（直近 {{PERF_COUNT}} 件）<br>
+        最大応答時間：<strong>{{PERF_MAX}} ms</strong>
+    </div>
+    <p class="note-text">外部決済・認可API（直近100リクエスト）の処理遅延を自動計測しています。</p>
+</div>
+<div class="card">
+    <h3>新規APIキー発行</h3>
+    <form method="post" action="{{BASE_PATH}}/api_mgmt">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <input type="hidden" name="action" value="issue">
+        <input type="text" name="service_name" maxlength="64" aria-label="連携サービス名" placeholder="例：Kingyo PAY" required>
+        <button type="submit" class="btn-primary">新しいAPIキーを発行する</button>
+    </form>
+</div>
+<div class="card">
+    <h3>即時動作確認テスト</h3>
+    <form method="post" action="{{BASE_PATH}}/api_mgmt">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <input type="hidden" name="action" value="test">
+        <input type="password" name="test_key" maxlength="128" autocomplete="off" aria-label="検証するAPIキー" placeholder="bk_live_..." required>
+        <button type="submit" class="btn-sub">キー検証テストを実行</button>
+    </form>
+</div>
+<div class="card">
+    <h3>発行済みAPIキーリスト</h3>
+    <div class="table-scroll">
+        <table class="ledger-table" aria-label="発行済みAPIキーリスト">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">連携サービス名</th>
+                    <th scope="col">プレフィックス</th>
+                    <th scope="col">状態</th>
+                    <th scope="col">発行日時</th>
+                    <th scope="col">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{KEY_ROWS}}
+            </tbody>
+        </table>
+    </div>
+</div>

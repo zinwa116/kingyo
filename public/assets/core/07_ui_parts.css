@@ -1,0 +1,61 @@
+.pw-field-wrap {
+    position: relative;
+    margin-bottom: 14px;
+}
+.pw-field-wrap input {
+    margin-bottom: 0;
+    padding-right: 64px;
+}
+.pw-toggle-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1.4;
+    border-radius: 5px;
+    background-color: #f1f5f9;
+    color: var(--color-text);
+    border: 1px solid var(--border-color);
+}
+.pw-toggle-btn:hover {
+    background-color: #e2e8f0;
+    color: var(--color-text);
+    border-color: #94a3b8;
+}
+.back-link-row {
+    margin-top: 16px;
+    text-align: center;
+}
+.back-link-row a {
+    font-size: 14px;
+    color: var(--color-label);
+    text-decoration: none;
+}
+.back-link-row a:hover {
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+}
+.amount-preview {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--color-primary-dark);
+    margin: -8px 0 14px;
+    font-variant-numeric: tabular-nums;
+}
+.pw-match-msg {
+    font-size: 13px;
+    font-weight: bold;
+    margin: -8px 0 14px;
+}
+.pw-match-msg.ok {
+    color: var(--color-accent);
+}
+.pw-match-msg.err {
+    color: var(--color-danger);
+}
