@@ -1,0 +1,17 @@
+{{ERROR_BLOCK}}
+{{NOTICE_BLOCK}}
+<div class="card home-summary-card">
+    <div class="owner-col">
+        <div class="text-sm text-muted">支払人</div>
+        <div class="owner-name-row">
+            {{RANK_BADGE}}
+            <strong class="text-lg">{{NICKNAME}}<span class="text-sm home-honorific">{{HONORIFIC}}</span></strong>
+        </div>
+        <a href="{{BASE_PATH}}/passbook" class="sub-text-link">口座番号は通帳へ</a>
+    </div>
+    <div class="balance-col">
+        <span class="text-sm text-muted">現在の残高：</span>
+        <span><strong id="home-balance-text" class="text-lg home-balance-value" data-real-balance="{{BALANCE}}">***</strong> {{CURRENCY_UNIT}}</span>
+        <button type="button" id="btn-toggle-balance" class="btn-sub btn-sm" aria-pressed="false">表示する</button>
+    </div>
+</div>

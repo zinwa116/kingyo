@@ -1,0 +1,66 @@
+.notice,
+.error,
+[role="status"],
+[role="alert"] {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+mark,
+.badge {
+    display: inline-block;
+    padding: 0 0.5rem;
+    font-size: 0.85rem;
+    font-weight: bold;
+    border-radius: 99rem;
+    background-color: var(--bg-main);
+    color: var(--color-label);
+    border: 1px solid var(--border-color);
+}
+
+.notice,
+[role="status"],
+.status-active {
+    background-color: #ecfdf5;
+    color: var(--color-accent);
+    border: 1px solid #6ee7b7;
+}
+
+.error,
+[role="alert"],
+.status-frozen {
+    background-color: #fef2f2;
+    color: var(--color-danger);
+    border: 1px solid #fecaca;
+}
+
+.back-link-row {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--color-label);
+}
+
+.back-link-row a {
+    color: var(--color-primary-dark);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.pw-match-msg {
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin: 0 0 1rem;
+}
+
+.pw-match-msg.ok {
+    color: var(--color-accent);
+}
+
+.pw-match-msg.err {
+    color: var(--color-danger);
+}

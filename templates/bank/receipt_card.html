@@ -1,0 +1,21 @@
+<div id="digital-receipt-card" class="card receipt-card receipt-flash-anim" role="region" aria-label="デジタルレシート">
+    <div class="receipt-head">
+        <div>
+            <div class="receipt-badge">お支払い完了</div>
+            <div class="receipt-payer-name">{{MY_NICKNAME}}{{HONORIFIC}}</div>
+            <div class="text-sm text-muted">取引番号：#{{TX_ID}} ／ 決済日時：{{CREATED_AT}}</div>
+        </div>
+        <button type="button" id="btn-close-receipt" class="btn-close-receipt" aria-label="レシートを閉じる">閉じる</button>
+    </div>
+    <dl class="receipt-list">
+        <div class="receipt-row">
+            <dt>支払先</dt>
+            <dd><strong>{{CP_NAME}}</strong>（口座番号：{{CP_ID}}）</dd>
+        </div>
+        {{MEMO_ROW}}
+        <div class="receipt-row receipt-row-total">
+            <dt>お支払い金額</dt>
+            <dd><strong>{{AMOUNT}} {{CURRENCY_UNIT}}</strong></dd>
+        </div>
+    </dl>
+</div>

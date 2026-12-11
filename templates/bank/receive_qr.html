@@ -1,0 +1,61 @@
+<div class="card">
+    <div class="row receive-owner-row">
+        <div>
+            <div class="text-sm text-muted">受取人</div>
+            <div class="owner-name-row">
+                {{RANK_BADGE}}
+                <strong class="text-lg">{{NICKNAME}}<span class="text-sm receive-honorific">{{HONORIFIC}}</span></strong>
+            </div>
+        </div>
+        <div class="text-right">
+            <div class="text-sm text-muted">受取口座番号</div>
+            <div class="text-lg font-bold" id="my-account-no">{{ACCOUNT_NO}}</div>
+            <button type="button" id="btn-copy-acc" class="btn-sub btn-sm" aria-label="口座番号をコピー">コピー</button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>受取用QRコード作成</h2>
+
+    <label for="qr-amount">金額（{{CURRENCY_UNIT}}・空欄可）</label>
+    <input type="text" id="qr-amount" inputmode="numeric" maxlength="16" placeholder="例：500">
+    <div id="qr-amount-comma-preview" class="amount-comma-preview mb-0" aria-live="polite"></div>
+    <p class="text-sm text-muted mb-1">※金額を入れると、それより安くは払えません{{TIP_GUIDE_SUFFIX}}</p>
+
+    <label for="qr-memo">メモ（任意・通帳に記録）</label>
+    <input type="text" id="qr-memo" maxlength="50">
+
+    <div class="row">
+        <button type="button" id="btn-generate-qr" class="receive-btn-gen">QRコードを作成する</button>
+        <button type="button" id="btn-reset-qr" class="btn-sub receive-btn-reset">クリア</button>
+    </div>
+
+    <div id="my-qr-error" class="error mt-1" hidden></div>
+
+    <div id="qr-result-area" class="qr-result-area text-center mt-1" hidden>
+        <div id="my-qr-box" class="my-qr-box"></div>
+        <div id="my-qr-preview" class="font-bold" aria-live="polite"></div>
+        <button type="button" id="btn-print-qr" class="btn-print-qr">このQRをプリントする</button>
+        <details class="receive-comment-details">
+            <summary>プリント用コメント（任意）</summary>
+            <div class="mt-1">
+                <label for="qr-catchcopy">通帳には記載されません</label>
+                <input type="text" id="qr-catchcopy" class="receive-catchcopy-input" maxlength="40">
+            </div>
+        </details>
+    </div>
+</div>
+
+<div id="qr-print-sheet" class="qr-print-sheet" hidden>
+    <div id="print-shop-name">{{NICKNAME}}</div>
+    <div id="print-memo"></div>
+    <div id="print-amount">
+        <span class="print-fixed-amount" hidden></span>
+        <span class="print-scan-en">SCAN TO PAY</span>
+        <span class="print-scan-ja">QRを読み取ってお支払い</span>
+    </div>
+    <div id="print-qr-box"></div>
+    <div id="print-catchcopy" hidden></div>
+    <div class="print-footer">&copy; 2026 {{BANK_NAME}}</div>
+</div>

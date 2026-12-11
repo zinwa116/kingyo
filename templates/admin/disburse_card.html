@@ -1,0 +1,46 @@
+<div class="card">
+    <h3>窓口配布・支給（金庫からの直接送金）</h3>
+    <div class="box">
+        中央発券金庫（口座番号: 1）現在残高：<strong>{{VAULT_BALANCE}} {{CURRENCY_UNIT}}</strong><br>
+        <small class="text-muted">※金庫から有効口座へ直接支給します（手数料無料）。</small>
+    </div>
+
+    <button type="button" class="btn-scan-qr-admin" id="btn-scan-qr" aria-expanded="false" aria-controls="scan-qr-panel">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+            <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+            <line x1="7" y1="12" x2="17" y2="12"/>
+        </svg>
+        <span>受取QRコードを読み取る</span>
+    </button>
+
+    <div id="scan-qr-panel" class="scan-qr-panel" hidden>
+        <video id="qr-video" class="qr-video" playsinline></video>
+        <div id="qr-scan-status" class="qr-scan-status" aria-live="polite"></div>
+        <details>
+            <summary>カメラが使えない場合（文字列を入力して読込）</summary>
+            <div class="mt-1">
+                <label for="qr-text-input">QRコード文字列を入力・貼り付け</label>
+                <input type="text" id="qr-text-input" placeholder='例：2 または {"v":1,"to":"2","amt":500,"memo":"賞金"}'>
+                <button type="button" id="btn-apply-qr-text" class="mb-0">読込</button>
+            </div>
+        </details>
+        <button type="button" id="btn-close-scan" class="btn-sub mt-1">閉じる</button>
+    </div>
+
+    <form method="post" action="{{BASE_PATH}}/office" data-confirm="中央発券金庫から {RECIPIENT} へ {AMOUNT} を直接配布します。よろしいですか？">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <input type="hidden" name="action" value="disburse">
+        <label for="to_account_id">配布先口座番号</label>
+        <input type="number" id="to_account_id" name="to_account_id" inputmode="numeric" min="2" step="1" placeholder="例: 2" required>
+        <div id="recipient-name-preview" class="recipient-preview" aria-live="polite"></div>
+        <label for="amount">配布金額（{{CURRENCY_UNIT}}）</label>
+        <input type="number" id="amount" name="amount" inputmode="numeric" min="1" max="1000000000000" step="1" placeholder="金額（{{CURRENCY_UNIT}}）" required>
+        <div class="amount-preview" aria-live="polite"></div>
+        <label for="disburse_memo">摘要・メモ（任意・100文字以内）</label>
+        <input type="text" id="disburse_memo" name="memo" maxlength="100" placeholder="例: 給与支給 / イベント賞金">
+        <button type="submit" class="btn-accent">金庫から直接配布する</button>
+    </form>
+</div>

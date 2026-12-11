@@ -1,0 +1,69 @@
+.qr-print-sheet,
+.qr-result-area[hidden],
+.fixed-price-badge[hidden] {
+    display: none;
+}
+
+.qr-result-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--border-color);
+}
+
+.btn-print-qr {
+    max-width: 18rem;
+    margin: 0;
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.btn-print-qr:hover {
+    background-color: #115e59;
+    border-color: #115e59;
+}
+
+.fixed-price-badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0 0.5rem;
+    font-size: 0.85rem;
+    font-weight: bold;
+    border-radius: 0.4rem;
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+}
+
+.receive-owner-row {
+    align-items: flex-start;
+}
+
+.receive-honorific {
+    font-weight: normal;
+}
+
+.receive-rank-wrap {
+    margin-top: 0.5rem;
+}
+
+.receive-btn-gen {
+    flex: 1;
+    margin: 0;
+}
+
+.receive-btn-reset {
+    width: auto;
+    margin: 0;
+}
+
+.receive-comment-details {
+    width: 100%;
+    text-align: left;
+}
+
+.receive-catchcopy-input {
+    margin-bottom: 0;
+}

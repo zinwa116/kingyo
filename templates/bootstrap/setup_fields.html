@@ -1,0 +1,45 @@
+<div class="setup-steps" aria-label="セットアップ手順">
+    <div class="setup-step is-done"><span class="setup-step-num">✓</span><span>DB接続設定</span></div>
+    <div class="setup-step is-active"><span class="setup-step-num">2</span><span>銀行・頭取設定</span></div>
+</div>
+<form method="POST" action="{{ACTION_URL}}" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+    <input type="hidden" name="step" value="init">
+
+    <label for="bank_name">銀行名（コミュニティ名）</label>
+    <input type="text" id="bank_name" name="bank_name" value="{{BANK_NAME}}" required maxlength="40" placeholder="例: Kingyo">
+
+    <label for="currency_unit">通貨単位</label>
+    <input type="text" id="currency_unit" name="currency_unit" value="{{CURRENCY_UNIT}}" required maxlength="10" placeholder="例: 円">
+
+    <div class="help-row">
+        <label for="nickname">頭取のニックネーム</label>
+        <details class="help-tip"><summary>？</summary><p>1〜32文字。画面表示や送金確認時に使う呼び名です（本名・個人情報は入力しないでください）。</p></details>
+    </div>
+    <input type="text" id="nickname" name="nickname" value="{{NICKNAME}}" required maxlength="32" placeholder="例: 頭取太郎">
+
+    <div class="help-row">
+        <label for="login_id">ログインID（非公開）</label>
+        <details class="help-tip"><summary>？</summary><p>半角英数字と「_」「-」で{{ID_MIN_LEN}}〜32文字。ログイン認証専用で他者には非公開です。</p></details>
+    </div>
+    <input type="text" id="login_id" name="login_id" value="{{LOGIN_ID}}" required minlength="{{ID_MIN_LEN}}" maxlength="32" placeholder="例: president_admin01">
+
+    <div class="help-row">
+        <label for="password">頭取パスワード</label>
+        <details class="help-tip"><summary>？</summary><p>{{PW_MIN_LEN}}文字以上で設定してください。</p></details>
+    </div>
+    <div class="pw-field-wrap">
+        <input type="password" id="password" name="password" required minlength="{{PW_MIN_LEN}}" placeholder="{{PW_MIN_LEN}}文字以上で入力">
+        <button type="button" class="pw-toggle-btn" aria-label="パスワードの表示切り替え">表示</button>
+    </div>
+
+    <label for="password_confirm">パスワード（確認用）</label>
+    <div class="pw-field-wrap">
+        <input type="password" id="password_confirm" name="password_confirm" required minlength="{{PW_MIN_LEN}}" placeholder="確認のため再入力">
+        <button type="button" class="pw-toggle-btn" aria-label="パスワードの表示切り替え">表示</button>
+    </div>
+    <div class="pw-match-msg"></div>
+
+    <button type="submit">初期セットアップを実行してロックする</button>
+    <div class="auth-switch"><a href="{{BACK_DB_URL}}">← データベース設定に戻る</a></div>
+</form>

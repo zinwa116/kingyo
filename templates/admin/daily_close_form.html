@@ -1,0 +1,7 @@
+<form method="post" action="{{BASE_PATH}}/ledger" class="inline-form" data-confirm="指定した勘定日の日次締め・検算ハッシュ確定を実行しますか？（確定後は取り消せません）">
+    <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+    <input type="hidden" name="action" value="daily_close">
+    <label for="business_date">勘定日（YYYY-MM-DD）</label>
+    <input type="date" id="business_date" name="business_date" value="{{TODAY}}" max="{{TODAY}}" required>
+    <button type="submit">日次締め・検算ハッシュ確定を実行</button>
+</form>

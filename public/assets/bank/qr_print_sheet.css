@@ -1,0 +1,98 @@
+@media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    html,
+    body {
+        display: block;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        background: #ffffff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    body .site-header,
+    body .site-footer,
+    body #site-qr-modal,
+    body .container > *:not(#qr-print-sheet),
+    body #qr-print-sheet [hidden] { display: none; }
+    body .container {
+        display: block;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+    body #qr-print-sheet {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        position: static;
+        width: 100%;
+        height: 266mm;
+        margin: 0;
+        padding: 10mm 8mm 8mm;
+        border: 0.5mm solid #0f172a;
+        border-radius: 3.5mm;
+        background: #ffffff;
+        color: #0f172a;
+        text-align: center;
+        box-sizing: border-box;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+    body #qr-print-sheet #print-shop-name {
+        width: 90%;
+        padding-bottom: 4mm;
+        border-bottom: 0.5mm solid #0f172a;
+        font-size: 24pt;
+        font-weight: bold;
+        letter-spacing: 0.06rem;
+        line-height: 1.25;
+    }
+    body #qr-print-sheet #print-memo {
+        width: 90%;
+        font-size: 28pt;
+        font-weight: bold;
+        line-height: 1.25;
+        color: #0f172a;
+        overflow-wrap: anywhere;
+    }
+    body #qr-print-sheet #print-amount {
+        font-size: 36pt;
+        font-weight: bold;
+        line-height: 1.15;
+        letter-spacing: 0.02rem;
+        font-variant-numeric: tabular-nums;
+    }
+    body #qr-print-sheet #print-amount .print-scan-en {
+        display: block;
+        font-size: 24pt;
+        font-weight: bold;
+        letter-spacing: 0.12rem;
+        line-height: 1.1;
+    }
+    body #qr-print-sheet #print-amount .print-scan-ja {
+        display: block;
+        font-size: 13pt;
+        font-weight: bold;
+        color: #475569;
+        margin-top: 2mm;
+    }
+    body #qr-print-sheet #print-qr-box {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 82mm;
+        height: 82mm;
+        padding: 3mm;
+        background-color: #ffffff;
+        box-sizing: border-box;
+    }
+    body #qr-print-sheet #print-qr-box img,
+    body #qr-print-sheet #print-qr-box canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+    body #qr-print-sheet #print-catchcopy { width: 84%; font-size: 16pt; font-weight: bold; line-height: 1.45; color: #1e293b; overflow-wrap: anywhere; }
+    body #qr-print-sheet .print-footer { width: 88%; padding-top: 3mm; border-top: 0.3mm solid #cbd5e1; font-size: 10pt; letter-spacing: 0.06rem; color: #64748b; }
+}

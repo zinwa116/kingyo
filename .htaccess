@@ -1,0 +1,5 @@
+RewriteEngine On
+
+# public/ 以外のフォルダ・ファイルへの直接アクセスだけを403で遮断する
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteRule ^(config\.php|\.env|modules/|storage/|templates/) - [F,L]

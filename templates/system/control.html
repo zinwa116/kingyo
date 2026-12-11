@@ -1,0 +1,94 @@
+{{ERROR_BLOCK}}
+{{NOTICE_BLOCK}}
+<div class="card">
+    <h3>システム緊急メンテナンス</h3>
+    <p class="font-bold">
+        稼働状況：<span class="badge {{STOP_CLASS}}">{{STOP_STATUS}}</span>
+    </p>
+    <p class="text-muted text-sm">異常なアクセスや不正利用を見つけたとき、銀行のすべての画面を一時停止してメンテナンス画面に切り替えます。</p>
+    <form method="post" data-confirm="「{{STOP_BTN_LABEL}}」を実行します。よろしいですか？">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <input type="hidden" name="action" value="{{STOP_ACTION}}">
+        <button type="submit" class="{{STOP_BTN_CLASS}}">{{STOP_BTN_LABEL}}</button>
+    </form>
+</div>
+<div class="card">
+    <h3>ログイン制限解除</h3>
+    <p class="font-bold">
+        制限状態：<span class="badge {{EVENT_CLASS}}">{{EVENT_STATUS}}</span>
+    </p>
+    <p class="text-muted text-sm">共用Wi-Fiを使うときや、端末をみんなで使い回すときは解除してください。</p>
+    <form method="post" data-confirm="「{{EVENT_BTN_LABEL}}」を実行します。よろしいですか？">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <input type="hidden" name="action" value="{{EVENT_ACTION}}">
+        <button type="submit" class="{{EVENT_BTN_CLASS}}">{{EVENT_BTN_LABEL}}</button>
+    </form>
+</div>
+{{BANK_SETTINGS_BLOCK}}
+<div class="card">
+    <div class="sys-title-row">
+        <h3 class="mb-0">肩書（ランク）・送金手数料・バッジ設定</h3>
+        <details class="help-tip">
+            <summary aria-label="ランク値の権限説明を表示">？</summary>
+            <p>
+                <strong>ランク値ごとにできること</strong><br>
+                ・マイナス値（-1以下）：制限アカウント（凍結・保留・スパム用）<br>
+                ・0〜99：一般顧客（送金・受取QR・通帳のみ）<br>
+                ・100〜199（インターン）：新規口座の承認（残高の閲覧・操作不可）＋決算書・総勘定元帳の閲覧<br>
+                ・200〜299（行員）：窓口業務（口座承認・凍結・自分未満のランク変更）<br>
+                ・300〜399（主任）：行員権限 ＋ 決算書・総勘定元帳の閲覧<br>
+                ・400〜999（役員）：主任権限 ＋ 外部連携・API管理、メンテナンス中の業務<br>
+                ・1000以上（頭取）：通貨発行・回収、システム制御、全権限
+            </p>
+        </details>
+    </div>
+    <div class="sys-table-scroll">
+        <table class="sys-rank-table">
+            <thead>
+                <tr>
+                    <th class="num">ランク値</th>
+                    <th>バッジ</th>
+                    <th>肩書名</th>
+                    <th class="num">手数料（{{CURRENCY_UNIT}}）</th>
+                    <th>表示</th>
+                    <th>背景 / 文字色</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{RANK_ROWS}}
+            </tbody>
+        </table>
+    </div>
+    <form method="post" class="sys-add-form">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <input type="hidden" name="action" value="rank_add">
+        <h4 class="sys-add-title">新しい肩書（ランク）を追加</h4>
+        <div class="sys-add-grid">
+            <div>
+                <label class="text-sm" for="new-rank-value">ランク値（整数・重複不可）</label>
+                <input type="number" id="new-rank-value" name="rank_value" min="-99" max="9999" step="1" placeholder="例: 15" class="mb-0" required>
+            </div>
+            <div>
+                <label class="text-sm" for="new-rank-label">肩書名</label>
+                <input type="text" id="new-rank-label" name="label" maxlength="20" placeholder="例: 出店" class="mb-0" required>
+            </div>
+            <div>
+                <label class="text-sm" for="new-rank-fee">手数料（{{CURRENCY_UNIT}}）</label>
+                <input type="number" id="new-rank-fee" name="fee" min="0" max="1000000" step="1" value="0" class="mb-0" required>
+            </div>
+            <div>
+                <label class="text-sm">バッジ表示・配色</label>
+                <div class="sys-color-pair">
+                    <label class="sys-check-label">
+                        <input type="checkbox" name="show_badge" value="1" checked>
+                        <span>表示</span>
+                    </label>
+                    <input type="color" name="bg_color" value="#0f766e" class="sys-color-picker" aria-label="新規肩書の背景色" title="背景色">
+                    <input type="color" name="text_color" value="#ffffff" class="sys-color-picker" aria-label="新規肩書の文字色" title="文字色">
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn-accent">この肩書を追加する</button>
+    </form>
+</div>

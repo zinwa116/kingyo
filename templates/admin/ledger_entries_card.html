@@ -1,0 +1,20 @@
+<div class="card">
+    <h2>総勘定元帳（仕訳明細）</h2>
+    <div class="table-scroll">
+        <table class="ledger-table" aria-label="総勘定元帳（仕訳明細）">
+            <thead>
+                <tr>
+                    <th scope="col">勘定日 / 区分</th>
+                    <th scope="col">勘定科目</th>
+                    <th scope="col">口座番号</th>
+                    <th scope="col" class="num">借方</th>
+                    <th scope="col" class="num">貸方</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{ENTRY_ROWS}}
+            </tbody>
+        </table>
+    </div>
+    {{ENTRY_PAGER}}
+</div>
