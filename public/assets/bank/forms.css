@@ -35,7 +35,8 @@ select.mb-0,
 .help-tip p {
     position: absolute;
     left: 0;
-    top: 1.75rem;
+    top: 100%;
+    margin-top: 0.25rem;
     width: 100%;
     background-color: var(--color-text);
     color: var(--bg-card);
