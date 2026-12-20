@@ -54,7 +54,8 @@ export const lookupDisburseRecipient = async (idStr) => {
         activeController = null;
 
         if (res.ok && data?.ok) {
-            setPreview(`配布先：${data.nickname} 様`, 'ok');
+            const suffix = typeof data.honorific === 'string' ? data.honorific : ' 様';
+            setPreview(`配布先：${data.nickname}${suffix}`, 'ok');
         } else if (res.status === 401 || res.status === 403) {
             setPreview('ログイン状態を確認してください。', 'err');
         } else {

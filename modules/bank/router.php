@@ -16,19 +16,25 @@ require_once MODULES_DIR . '/bank/account_update.php';
 require_once MODULES_DIR . '/bank/lookup.php';
 require_once MODULES_DIR . '/bank/view.php';
 
-$env = core_load_env(ROOT_DIR . '/.env');
-$currencyUnit = core_get_currency_unit($env);
-$minPasswordLen = max(1, min(72, (int)($env['MIN_PASSWORD_LEN'] ?? 6)));
-$pdo = core_connect_db($env);
+$settings = core_load_settings(false);
+$currencyUnit = core_get_currency_unit($settings);
+$minPasswordLen = max(1, min(72, (int)($settings['MIN_PASSWORD_LEN'] ?? 6)));
+$pdo = core_connect_db($settings);
 bank_ensure_schema($pdo);
 
 $scriptDir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? ''))), '/');
-$basePath = ($scriptDir === '' || $scriptDir === '/') ? '' : $scriptDir;
+$basePath = $scriptDir;
+if ($scriptDir === '' || $scriptDir === '/') {
+    $basePath = '';
+}
 $accountId = (int)($_SESSION['account_id'] ?? 0);
 
 $stmtAcc = $pdo->prepare('SELECT role_rank, status, must_change_password FROM accounts WHERE id = :id LIMIT 1');
 $stmtAcc->execute([':id' => $accountId]);
-$accRow = $accountId > 0 ? $stmtAcc->fetch(PDO::FETCH_ASSOC) : false;
+$accRow = false;
+if ($accountId > 0) {
+    $accRow = $stmtAcc->fetch(PDO::FETCH_ASSOC);
+}
 
 if ($accRow === false || ($accRow['status'] ?? '') !== 'active') {
     $_SESSION = [];
@@ -51,7 +57,7 @@ if ($mustChangePw && $page !== 'password') {
 }
 
 if ($page === 'lookup_recipient') {
-    bank_handle_recipient_lookup($pdo, $env, $accountId);
+    bank_handle_recipient_lookup($pdo, $settings, $accountId);
     exit;
 }
 
@@ -70,7 +76,11 @@ if (isset($_SESSION['bank_flash_notice']) && is_string($_SESSION['bank_flash_not
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $postedToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token']) ? $_POST['csrf_token'] : '';
+    $postedToken = '';
+    if (isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])) {
+        $postedToken = $_POST['csrf_token'];
+    }
+
     if (!hash_equals($_SESSION['bank_csrf'], $postedToken)) {
         http_response_code(403);
         $error = 'セキュリティトークンが無効です。ページを再読み込みしてください。';
@@ -124,7 +134,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } elseif ($page === 'password') {
         $next = (string)($_POST['new_password'] ?? '');
-        $confirm = isset($_POST['new_password_confirm']) ? (string)$_POST['new_password_confirm'] : $next;
+        $confirm = $next;
+        if (isset($_POST['new_password_confirm'])) {
+            $confirm = (string)$_POST['new_password_confirm'];
+        }
         $error = bank_update_password($pdo, $accountId, (string)($_POST['current_password'] ?? ''), $next, $confirm, $minPasswordLen);
         if ($error === '') {
             $_SESSION['bank_csrf'] = bin2hex(random_bytes(32));
@@ -140,4 +153,4 @@ $pageNum = 1;
 if (isset($_GET['pg'])) {
     $pageNum = max(1, (int)$_GET['pg']);
 }
-bank_render_page($pdo, $env, $accountId, $page, $pageNum, $error, $notice);
+bank_render_page($pdo, $settings, $accountId, $page, $pageNum, $error, $notice);
