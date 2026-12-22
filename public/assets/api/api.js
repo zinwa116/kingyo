@@ -38,14 +38,7 @@ const resolveBasePath = () => {
 const setPreview = (text = '', state = '') => {
     if (!merchantPreview) return;
     merchantPreview.textContent = text;
-    if (text === '') {
-        merchantPreview.setAttribute('hidden', '');
-        merchantInput?.classList.remove('mb-0');
-        return;
-    }
-    merchantPreview.className = state ? `text-sub ${state}` : 'text-sub';
-    merchantPreview.removeAttribute('hidden');
-    merchantInput?.classList.add('mb-0');
+    merchantPreview.className = state ? `hint ${state}` : 'hint';
 };
 
 const abortInFlight = () => {

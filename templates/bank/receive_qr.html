@@ -25,8 +25,8 @@
             <p class="help-body">金額を入れると、それより安くは払えません{{TIP_GUIDE_SUFFIX}}</p>
         </details>
     </div>
-    <input type="text" id="qr-amount" class="mb-0" inputmode="numeric" maxlength="16" placeholder="例：500">
-    <p id="qr-amount-comma-preview" class="input-hint" aria-live="polite"></p>
+    <input type="text" id="qr-amount" inputmode="numeric" maxlength="16" placeholder="例：500">
+    <p id="qr-amount-comma-preview" class="hint" aria-live="polite"></p>
 
     <label for="qr-memo">メモ（任意・通帳に記録）</label>
     <input type="text" id="qr-memo" maxlength="50" placeholder="例：たこ焼き">
@@ -36,9 +36,9 @@
         <button type="button" id="btn-reset-qr" class="btn-sub mb-0">クリア</button>
     </div>
 
-    <div id="my-qr-error" class="error" hidden></div>
+    <div id="my-qr-error" class="error hidden"></div>
 
-    <div id="qr-result-area" class="card bg-gray text-center mb-0" hidden>
+    <div id="qr-result-area" class="card bg-gray text-center mb-0 hidden">
         <div id="my-qr-box"></div>
         <p id="my-qr-preview" class="text-bold" aria-live="polite"></p>
 
@@ -60,11 +60,11 @@
     <div id="print-shop-name">{{NICKNAME}}</div>
     <div id="print-memo"></div>
     <div id="print-amount">
-        <span class="print-fixed-amount" hidden></span>
+        <span class="print-fixed-amount hidden"></span>
         <span class="print-scan-en">SCAN TO PAY</span>
         <span class="print-scan-ja">QRを読み取ってお支払い</span>
     </div>
     <div id="print-qr-box"></div>
-    <div id="print-catchcopy" hidden></div>
+    <div id="print-catchcopy" class="hidden"></div>
     <div class="print-footer">&copy; 2026 {{BANK_NAME}}</div>
 </div>

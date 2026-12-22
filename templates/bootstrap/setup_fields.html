@@ -5,7 +5,7 @@
 
         <div class="grid-2" aria-label="セットアップ手順">
             <div class="btn-sub text-center">✓ DB接続設定</div>
-            <div class="btn-sub text-center" aria-pressed="true">2. 銀行・頭取設定</div>
+            <div class="btn-sub btn-sub-active text-center">2. 銀行・頭取設定</div>
         </div>
 
         <form method="POST" action="{{ACTION_URL}}" autocomplete="off">
@@ -53,11 +53,10 @@
                 <input type="password" id="password_confirm" name="password_confirm" class="pw-input" required minlength="{{PW_MIN_LEN}}" placeholder="確認のため再入力">
                 <button type="button" class="pw-toggle-btn" aria-label="パスワードの表示切り替え">表示</button>
             </div>
-            <div class="pw-match-msg"></div>
+            <p class="pw-match-msg hint"></p>
 
             <button type="submit">初期セットアップを実行してロックする</button>
             <p class="text-center mb-0"><a href="{{BACK_DB_URL}}" class="link-bold">データベース設定に戻る</a></p>
         </form>
     </div>
 </div>
-

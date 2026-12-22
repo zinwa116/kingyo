@@ -33,7 +33,7 @@ const updatePrintElements = (state, latestCatchcopy) => {
 
     if (printMemoEl) {
         printMemoEl.textContent = state.memo;
-        printMemoEl.toggleAttribute('hidden', state.memo === '');
+        printMemoEl.classList.toggle('hidden', state.memo === '');
     }
 
     if (printAmountEl) {
@@ -42,17 +42,17 @@ const updatePrintElements = (state, latestCatchcopy) => {
         const fixedEl = printAmountEl.querySelector('.print-fixed-amount');
         const isFixed = state.isFixed && state.amt > 0;
 
-        scanEn?.toggleAttribute('hidden', isFixed);
-        scanJa?.toggleAttribute('hidden', isFixed);
+        scanEn?.classList.toggle('hidden', isFixed);
+        scanJa?.classList.toggle('hidden', isFixed);
         if (fixedEl) {
             fixedEl.textContent = isFixed ? `${state.amt.toLocaleString()}${currencyUnit()}` : '';
-            fixedEl.toggleAttribute('hidden', !isFixed);
+            fixedEl.classList.toggle('hidden', !isFixed);
         }
     }
 
     if (printCatchcopyEl) {
         printCatchcopyEl.textContent = latestCatchcopy;
-        printCatchcopyEl.toggleAttribute('hidden', latestCatchcopy === '');
+        printCatchcopyEl.classList.toggle('hidden', latestCatchcopy === '');
     }
 };
 

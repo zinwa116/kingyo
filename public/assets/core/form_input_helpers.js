@@ -64,12 +64,12 @@ document.querySelectorAll('input[name="password_confirm"], input[name="new_passw
     const checkMatch = () => {
         if (confInput.value === '') {
             msgEl.textContent = '';
-            msgEl.className = 'pw-match-msg';
+            msgEl.className = 'pw-match-msg hint';
             return;
         }
         const isMatch = origInput.value === confInput.value;
         msgEl.textContent = isMatch ? '✓ パスワードが一致しています' : '※ 上のパスワードと一致していません';
-        msgEl.className = isMatch ? 'pw-match-msg ok' : 'pw-match-msg err';
+        msgEl.className = isMatch ? 'pw-match-msg hint ok' : 'pw-match-msg hint err';
     };
 
     origInput.addEventListener('input', checkMatch);

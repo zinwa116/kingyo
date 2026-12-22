@@ -17,7 +17,7 @@ const stopScan = () => {
     stream?.getTracks().forEach((track) => track.stop());
     stream = null;
     if (video) video.srcObject = null;
-    panel?.setAttribute('hidden', '');
+    panel?.classList.add('hidden');
     btnScan?.setAttribute('aria-expanded', 'false');
 };
 
@@ -55,7 +55,7 @@ if (btnScan && panel && video) {
     btnScan.addEventListener('click', async () => {
         const hasNative = 'BarcodeDetector' in window;
         const hasJsQr = typeof window.jsQR === 'function';
-        panel.removeAttribute('hidden');
+        panel.classList.remove('hidden');
         btnScan.setAttribute('aria-expanded', 'true');
 
         if ((!hasNative && !hasJsQr) || !navigator.mediaDevices?.getUserMedia) {
@@ -66,7 +66,7 @@ if (btnScan && panel && video) {
         if (status) status.textContent = 'カメラを起動しています...';
         try {
             const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-            if (panel.hasAttribute('hidden')) {
+            if (panel.classList.contains('hidden')) {
                 s.getTracks().forEach((track) => track.stop());
                 return;
             }

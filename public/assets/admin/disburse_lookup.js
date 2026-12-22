@@ -16,8 +16,7 @@ const resolveBasePath = () => {
 const setPreview = (text = '', state = '') => {
     if (!preview) return;
     preview.textContent = text;
-    preview.className = state ? `recipient-preview ${state}` : 'recipient-preview';
-    toInput?.classList.toggle('mb-0', text !== '');
+    preview.className = state ? `hint ${state}` : 'hint';
 };
 
 const abortInFlight = () => {

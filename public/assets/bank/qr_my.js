@@ -51,9 +51,9 @@ const showQrError = (message) => {
     confirmedState = null;
     if (qrErrorEl) {
         qrErrorEl.textContent = message;
-        qrErrorEl.removeAttribute('hidden');
+        qrErrorEl.classList.remove('hidden');
     }
-    qrResultArea?.setAttribute('hidden', '');
+    qrResultArea?.classList.add('hidden');
 };
 
 const buildSignedState = async () => {
@@ -107,9 +107,9 @@ btnGenerateQr?.addEventListener('click', async () => {
         confirmedState = state;
         if (qrErrorEl) {
             qrErrorEl.textContent = '';
-            qrErrorEl.setAttribute('hidden', '');
+            qrErrorEl.classList.add('hidden');
         }
-        qrResultArea?.removeAttribute('hidden');
+        qrResultArea?.classList.remove('hidden');
         if (qrPreview) qrPreview.textContent = state.previewText;
         renderQrToElement(qrBox, state.qrText, 240);
     } catch (err) {
@@ -127,9 +127,9 @@ btnResetQr?.addEventListener('click', () => {
     if (qrCatchcopyEl) qrCatchcopyEl.value = '';
     if (qrErrorEl) {
         qrErrorEl.textContent = '';
-        qrErrorEl.setAttribute('hidden', '');
+        qrErrorEl.classList.add('hidden');
     }
-    qrResultArea?.setAttribute('hidden', '');
+    qrResultArea?.classList.add('hidden');
     if (qrBox) qrBox.innerHTML = '';
     if (qrPreview) qrPreview.textContent = '';
     qrAmountEl?.focus();

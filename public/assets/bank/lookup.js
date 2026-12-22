@@ -1,16 +1,22 @@
 import { resetPaymentLocks } from './payment_lock.js';
+import { bindAmountPreview } from '../core/form_input_helpers.js';
 
 const toInput = document.getElementById('to_account_id');
 const amountInput = document.getElementById('amount');
+const amountPreview = document.getElementById('amount-comma-preview');
 const preview = document.getElementById('recipient-name-preview');
 const btnCloseReceipt = document.getElementById('btn-close-receipt');
 const receiptCard = document.getElementById('digital-receipt-card');
 
+if (amountInput && amountPreview) {
+    bindAmountPreview(amountInput, amountPreview);
+}
+
+btnCloseReceipt?.addEventListener('click', () => receiptCard?.remove());
+
 let timer = null;
 let activeController = null;
 let reqSeq = 0;
-
-btnCloseReceipt?.addEventListener('click', () => receiptCard?.remove());
 
 const resolveBasePath = () => {
     const action = toInput?.closest('form')?.getAttribute('action') ?? '';
@@ -22,7 +28,7 @@ const resolveBasePath = () => {
 const setPreview = (text = '', state = '') => {
     if (!preview) return;
     preview.textContent = text;
-    preview.className = state ? `input-hint ${state}` : 'input-hint';
+    preview.className = state ? `hint ${state}` : 'hint';
 };
 
 const abortInFlight = () => {

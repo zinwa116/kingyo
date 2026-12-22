@@ -98,20 +98,13 @@ input[type="color"] {
     cursor: pointer
 }
 
-input+.text-sub {
-    margin-bottom: 1rem
-}
-
-input:has(+.hint) {
-    margin-bottom: .25rem
-}
-
 .hint {
     min-height: 1.5rem;
     line-height: 1.5rem;
     font-size: .85rem;
     color: #64748b;
-    margin-bottom: .75rem
+    margin-top: -1.25rem;
+    margin-bottom: .5rem
 }
 
 .hint.ok {
@@ -270,7 +263,7 @@ summary:hover {
     display: flex
 }
 
-.modal>.card {
+.modal .card {
     width: 100%;
     max-width: 24rem;
     margin-bottom: 0
@@ -431,7 +424,7 @@ summary:hover {
     text-decoration: none
 }
 
-.btn-sub[aria-pressed="true"] {
+.btn-sub-active {
     background-color: #eff6ff;
     border-color: #163a9c;
     color: #163a9c
@@ -607,7 +600,7 @@ summary:hover {
 
 .pw-field-wrap {
     position: relative;
-    margin-bottom: 1rem
+    margin-bottom: 1.5rem
 }
 
 .pw-input {
@@ -631,11 +624,6 @@ summary:hover {
 
 .pw-toggle-btn:hover {
     background-color: #e2e8f0
-}
-
-.pw-match-msg {
-    font-size: .85rem;
-    margin-bottom: 1rem
 }
 
 .ok {
@@ -704,14 +692,6 @@ summary:hover {
     margin-bottom: 1rem
 }
 
-.badge[hidden],
-.card[hidden],
-.error[hidden],
-.inline-row[hidden],
-[hidden] {
-    display: none
-}
-
 .box-sub {
     background-color: #f8fafc;
     border: 1px solid #dce6f2;
@@ -744,4 +724,8 @@ summary:hover {
     margin-left: auto;
     margin-right: auto;
     margin-bottom: 1rem
+}
+
+.hidden {
+    display: none
 }

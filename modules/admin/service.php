@@ -133,8 +133,8 @@ function admin_handle_post(PDO $pdo, array $env, array $post, int $myRank, int $
     }
 
     if ($action === 'temp_password') {
-        if ($myRank < 300) {
-            return ['error' => '仮パスワードを発行する権限がありません。', 'notice' => ''];
+        if (!core_is_president($myRank)) {
+            return ['error' => '仮パスワードの発行は頭取のみ実行できます。', 'notice' => ''];
         }
         if ((string)$target['status'] !== 'active') {
             return ['error' => '有効（active）な口座以外には仮パスワードを発行できません。', 'notice' => ''];

@@ -29,7 +29,7 @@ const clearTipSelection = () => {
     activeTipAmount = 0;
     baseBeforeTip = null;
     tipButtons.forEach((b) => {
-        b.classList.remove('is-selected');
+        b.classList.remove('btn-sub-active');
         b.setAttribute('aria-pressed', 'false');
     });
 };
@@ -42,8 +42,8 @@ export const setItemDisplayMode = (isFixedItem, itemText) => {
     if (itemNameInput) itemNameInput.value = itemText;
     const locked = isFixedItem && itemText !== '';
     if (itemFixedLabel) itemFixedLabel.textContent = locked ? itemText : '';
-    itemDisplayWrap?.toggleAttribute('hidden', !locked);
-    itemInputWrap?.toggleAttribute('hidden', locked);
+    itemDisplayWrap?.classList.toggle('hidden', !locked);
+    itemInputWrap?.classList.toggle('hidden', locked);
 };
 
 export const setMinPriceLock = (minAmt) => {
@@ -53,9 +53,9 @@ export const setMinPriceLock = (minAmt) => {
         amountInput.readOnly = false;
         amountInput.min = lockedMinAmount > 0 ? String(lockedMinAmount) : '1';
     }
-    fixedBadge?.toggleAttribute('hidden', lockedMinAmount <= 0);
+    fixedBadge?.classList.toggle('hidden', lockedMinAmount <= 0);
     if (minPriceText) minPriceText.textContent = lockedMinAmount > 0 ? lockedMinAmount.toLocaleString() : '0';
-    minPriceHint?.toggleAttribute('hidden', lockedMinAmount <= 0);
+    minPriceHint?.classList.toggle('hidden', lockedMinAmount <= 0);
     updateAmountPreview();
 };
 
@@ -114,7 +114,7 @@ tipButtons.forEach((btn) => {
             activeTipAmount = tipVal;
             tipButtons.forEach((b) => {
                 const selected = b === btn;
-                b.classList.toggle('is-selected', selected);
+                b.classList.toggle('btn-sub-active', selected);
                 b.setAttribute('aria-pressed', String(selected));
             });
             amountInput.value = String((baseBeforeTip ?? 0) + tipVal);
