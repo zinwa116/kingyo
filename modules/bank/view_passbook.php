@@ -13,6 +13,9 @@ function bank_render_passbook_screen(PDO $pdo, array $env, int $accountId, int $
     $roleRank = $info['roleRank'];
     $balance = $info['balance'];
     $unit = core_get_currency_unit($env);
+    $passbookTpl = bank_load_tpl('/bank/passbook.html');
+    $mainBlock = bank_extract_block($passbookTpl, 'PASSBOOK_MAIN');
+    $rowBlock = bank_extract_block($passbookTpl, 'HISTORY_ROW');
 
     $sqlCount = "SELECT COUNT(*) FROM ledger_entries WHERE account_id = :id AND subject_code = '2010'";
     $stmtCount = $pdo->prepare($sqlCount);
@@ -40,33 +43,28 @@ SQL;
         '{{ACCOUNT_NO}}'    => (string)$accountId,
         '{{BALANCE}}'       => $balance,
         '{{CURRENCY_UNIT}}' => bank_esc($unit),
-        '{{HISTORY_ROWS}}'  => bank_build_history_rows($rows, $unit),
+        '{{HISTORY_ROWS}}'  => bank_build_history_rows($rows, $rowBlock, $unit),
         '{{PAGINATION}}'    => bank_build_pager_html($currentPage, $totalPages),
     ];
-    $table = strtr(bank_load_tpl('/bank/history_table.html'), $tableVars);
+    $table = strtr($mainBlock, $tableVars);
 
     $body = bank_build_mode_tabs('passbook') . $table;
-    $extraCss = [
-        'assets/bank/bank.css?v=1',
-        'assets/bank/tables.css?v=1',
-    ];
     $extraJs = [
-        'assets/bank/qr_my.js?v=1',
-        'assets/bank/home_widgets.js?v=1',
+        'assets/bank/qr_my.js',
+        'assets/bank/home_widgets.js',
     ];
-    core_render_layout($env, '通帳', bank_build_nav($roleRank), $body, $extraCss, $extraJs);
+    core_render_layout($env, '通帳', bank_build_nav($roleRank), $body, [], $extraJs);
 }
 
 #[\NoDiscard]
-function bank_build_history_rows(array $rows, string $currencyUnit = '円'): string
+function bank_build_history_rows(array $rows, string $rowTpl, string $currencyUnit = '円'): string
 {
     $count = count($rows);
     if ($count === 0) {
-        return '<tr><td colspan="6" class="table-empty">まだ取引履歴がありません。</td></tr>';
+        return '<tr><td colspan="6" class="text-sub">まだ取引履歴がありません。</td></tr>';
     }
 
     $basePath = bank_esc(bank_get_base_path());
-    $rowTpl = bank_load_tpl('/bank/history_row.html');
     $html = '';
 
     for ($i = 0; $i < $count; $i++) {
@@ -74,21 +72,29 @@ function bank_build_history_rows(array $rows, string $currencyUnit = '円'): str
         $credit = (int)$rows[$i]['credit_amount'];
 
         $resendHtml = '-';
-        if ($cpId > 0) {
-            $resendHtml = '<a href="' . $basePath . '/home?to=' . $cpId . '" class="btn btn-sub btn-sm">再送金</a>';
+        if ($cpId > 1) {
+            $resendHtml = '<a href="' . $basePath . '/home?to=' . $cpId . '" class="btn-sm">再送金</a>';
         }
 
         $cpName = '中央発券勘定';
         if ($cpId !== 0) {
-            $cpName = (string)($rows[$i]['cp_name'] ?? '不明');
+            $cpName = '不明';
+            if (isset($rows[$i]['cp_name']) && is_string($rows[$i]['cp_name'])) {
+                $cpName = $rows[$i]['cp_name'];
+            }
         }
 
         if ($credit > 0) {
-            $amountClass = 'text-accent font-bold';
+            $amountClass = 'text-right ok';
             $amountText = '+' . number_format($credit) . ' ' . $currencyUnit;
         } else {
-            $amountClass = 'text-danger font-bold';
+            $amountClass = 'text-right err';
             $amountText = '-' . number_format((int)$rows[$i]['debit_amount']) . ' ' . $currencyUnit;
+        }
+
+        $memoText = '';
+        if (isset($rows[$i]['memo']) && is_string($rows[$i]['memo'])) {
+            $memoText = $rows[$i]['memo'];
         }
 
         $rowVars = [
@@ -97,7 +103,7 @@ function bank_build_history_rows(array $rows, string $currencyUnit = '円'): str
             '{{COUNTERPARTY_NAME}}' => bank_esc($cpName),
             '{{AMOUNT_CLASS}}'      => $amountClass,
             '{{AMOUNT_TEXT}}'       => $amountText,
-            '{{MEMO}}'              => bank_esc((string)($rows[$i]['memo'] ?? '')),
+            '{{MEMO}}'              => bank_esc($memoText),
             '{{RESEND_ACTION}}'     => $resendHtml,
         ];
         $html .= strtr($rowTpl, $rowVars);
@@ -113,7 +119,7 @@ function bank_build_pager_html(int $currentPage, int $totalPages): string
     }
 
     $basePath = bank_esc(bank_get_base_path());
-    $html = '<div class="pager">';
+    $html = '<div class="row">';
     $prevShown = true;
 
     if ($currentPage > 1) {
@@ -137,4 +143,3 @@ function bank_build_pager_html(int $currentPage, int $totalPages): string
     }
     return $html . '</div>';
 }
-

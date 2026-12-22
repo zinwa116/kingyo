@@ -12,7 +12,9 @@ require_once MODULES_DIR . '/bank/ledger_helper.php';
 #[\NoDiscard]
 function admin_execute_disburse(PDO $pdo, int $toId, int $amount, string $memo, int $actorId): string
 {
-    $unit = core_get_currency_unit(core_load_settings(false));
+    $settings = core_load_settings(false);
+    $unit = core_get_currency_unit($settings);
+    $bankCode = core_get_bank_code($settings);
     $cleanMemo = trim((string)preg_replace('/[\x00-\x1F\x7F]/u', '', $memo));
 
     if ($toId <= 1 || $amount <= 0 || $amount > 1000000000000) {
@@ -26,6 +28,7 @@ function admin_execute_disburse(PDO $pdo, int $toId, int $amount, string $memo, 
         $pdo->beginTransaction();
 
         $lockIds = [0, 1, $toId];
+        sort($lockIds, SORT_NUMERIC);
         $sqlLock = 'SELECT id, nickname, status FROM accounts WHERE id = :id FOR UPDATE';
         $lockStmt = $pdo->prepare($sqlLock);
         $accounts = [];
@@ -45,7 +48,7 @@ function admin_execute_disburse(PDO $pdo, int $toId, int $amount, string $memo, 
             return '配布先の口座が存在しないか、現在有効（active）ではありません。';
         }
 
-        $sqlBal = "SELECT COALESCE(SUM(credit_amount), 0) - COALESCE(SUM(debit_amount), 0) FROM ledger_entries WHERE account_id = 1 AND subject_code = '2010'";
+        $sqlBal = "SELECT CAST(COALESCE(SUM(credit_amount), 0) AS SIGNED) - CAST(COALESCE(SUM(debit_amount), 0) AS SIGNED) FROM ledger_entries WHERE account_id = 1 AND subject_code = '2010'";
         $balStmt = $pdo->prepare($sqlBal);
         $balStmt->execute();
         if ((int)$balStmt->fetchColumn() < $amount) {
@@ -54,10 +57,10 @@ function admin_execute_disburse(PDO $pdo, int $toId, int $amount, string $memo, 
         }
 
         $idem = 'disb_' . bin2hex(random_bytes(16));
-        bank_record_transfer_entries($pdo, 1, $toId, $amount, 0, $cleanMemo, 'ADMIN_DISBURSE', $idem);
+        bank_record_transfer_entries($pdo, 1, $toId, $amount, 0, $cleanMemo, 'ADMIN_DISBURSE', $idem, $bankCode);
 
         $prevHash = str_repeat('0', 64);
-        $prevStmt = $pdo->query('SELECT record_hash FROM audit_logs ORDER BY id DESC LIMIT 1');
+        $prevStmt = $pdo->query('SELECT record_hash FROM audit_logs ORDER BY id DESC LIMIT 1 FOR UPDATE');
         if ($prevStmt !== false) {
             $prevRow = $prevStmt->fetch(PDO::FETCH_ASSOC);
             if ($prevRow !== false) {
@@ -96,4 +99,3 @@ SQL;
 
     return '';
 }
-

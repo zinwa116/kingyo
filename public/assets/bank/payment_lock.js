@@ -1,7 +1,9 @@
-import { currencyUnit, bindAmountPreview } from '../core/form_input_helpers.js?v=1';
+import { currencyUnit, bindAmountPreview } from '../core/form_input_helpers.js';
 
-const form = document.querySelector('.transfer-form');
+const toAccountInput = document.getElementById('to_account_id');
+const qrPayloadInput = document.getElementById('qr_payload');
 const amountInput = document.getElementById('amount');
+const form = amountInput?.closest('form');
 const amountCommaPreview = document.getElementById('amount-comma-preview');
 const memoHiddenInput = document.getElementById('memo');
 const itemNameInput = document.getElementById('item_name');
@@ -34,11 +36,6 @@ const clearTipSelection = () => {
 
 export const updateAmountPreview = () => {
     refreshAmountUi();
-    if (!amountInput) return;
-    const val = Math.floor(Number(amountInput.value.trim() || '0'));
-    const isValid = Number.isFinite(val) && val >= 1 && val <= 1000000000000;
-    amountCommaPreview?.classList.toggle('mb-0', isValid && lockedMinAmount > 0);
-    amountInput.classList.toggle('mb-0', isValid || lockedMinAmount > 0);
 };
 
 export const setItemDisplayMode = (isFixedItem, itemText) => {
@@ -70,6 +67,7 @@ export const syncCombinedMemo = () => {
 };
 
 export const resetPaymentLocks = () => {
+    if (qrPayloadInput) qrPayloadInput.value = '';
     setMinPriceLock(0);
     setItemDisplayMode(false, '');
     syncCombinedMemo();
@@ -83,6 +81,12 @@ const enforceMinAmount = () => {
     if (!Number.isFinite(val) || val < lockedMinAmount) amountInput.value = String(lockedMinAmount);
     updateAmountPreview();
 };
+
+toAccountInput?.addEventListener('input', (e) => {
+    if (e.isTrusted && qrPayloadInput && qrPayloadInput.value !== '') {
+        resetPaymentLocks();
+    }
+});
 
 amountInput?.addEventListener('input', (e) => {
     if (e.isTrusted) clearTipSelection();
@@ -129,3 +133,5 @@ form?.addEventListener('submit', (e) => {
         alert(`定価（${lockedMinAmount.toLocaleString()}${currencyUnit()}）未満には設定できません。`);
     }
 }, true);
+
+resetPaymentLocks();

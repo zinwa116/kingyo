@@ -22,7 +22,10 @@ $pdo = core_connect_db($env);
 auth_ensure_rate_limit_table($pdo);
 
 $scriptDir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? ''))), '/');
-$basePath = ($scriptDir === '' || $scriptDir === '/') ? '' : $scriptDir;
+$basePath = $scriptDir;
+if ($scriptDir === '' || $scriptDir === '/') {
+    $basePath = '';
+}
 
 if ($page === 'logout') {
     if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') {
@@ -60,7 +63,10 @@ if (isset($_SESSION['auth_flash_error']) && is_string($_SESSION['auth_flash_erro
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $postedToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token']) ? $_POST['csrf_token'] : '';
+    $postedToken = '';
+    if (isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])) {
+        $postedToken = $_POST['csrf_token'];
+    }
     if (!hash_equals($_SESSION['auth_csrf'], $postedToken)) {
         $_SESSION['auth_csrf'] = bin2hex(random_bytes(32));
         $_SESSION['auth_flash_error'] = '操作の有効期限が切れました。もう一度入力して送信してください。';
@@ -70,8 +76,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $loginId = trim((string)($_POST['login_id'] ?? ''));
         $nickname = trim((string)($_POST['nickname'] ?? ''));
         $password = (string)($_POST['password'] ?? '');
-        $passwordConfirm = isset($_POST['password_confirm']) ? (string)$_POST['password_confirm'] : $password;
-        $error = auth_process_register($pdo, $loginId, $nickname, $password, $passwordConfirm, $minLoginIdLen, $minPasswordLen);
+        $passwordConfirm = $password;
+        if (isset($_POST['password_confirm']) && is_string($_POST['password_confirm'])) {
+            $passwordConfirm = $_POST['password_confirm'];
+        }
+        $ipHash = auth_get_client_ip_hash($env);
+        $regIpHash = hash('sha256', 'reg|' . $ipHash);
+        $error = auth_process_register($pdo, $loginId, $nickname, $password, $passwordConfirm, $minLoginIdLen, $minPasswordLen, $regIpHash, $isEventOpen);
         if ($error === '') {
             $_SESSION['auth_csrf'] = bin2hex(random_bytes(32));
             $notice = '口座開設を申請しました。行員の承認をお待ちください。';
@@ -116,14 +127,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = ($page === 'register') ? '新規口座開設申請' : 'ログイン';
-$bodyFile = ($page === 'register') ? TEMPLATES_DIR . '/auth/register_form.html' : TEMPLATES_DIR . '/auth/login_form.html';
+$pageTitle = 'ログイン';
+$bodyFile = TEMPLATES_DIR . '/auth/login_form.html';
+if ($page === 'register') {
+    $pageTitle = '新規口座開設申請';
+    $bodyFile = TEMPLATES_DIR . '/auth/register_form.html';
+}
+
+$errorBlock = '';
+if ($error !== '') {
+    $errorBlock = '<div class="error">' . core_esc($error) . '</div>';
+}
+
+$noticeBlock = '';
+if ($notice !== '') {
+    $noticeBlock = '<div class="notice">' . core_esc($notice) . '</div>';
+}
+
+$bankName = core_esc(core_get_env_text($env, 'BANK_NAME', 'Kingyo'));
+
 $vars = [
-    '{{TEST_MODE_NOTICE}}' => '',
-    '{{ID_MIN_LEN}}' => (string)$minLoginIdLen,
-    '{{PW_MIN_LEN}}' => (string)$minPasswordLen,
-    '{{CSRF_TOKEN}}' => htmlspecialchars($_SESSION['auth_csrf'], ENT_QUOTES, 'UTF-8'),
-    '{{ERROR_BLOCK}}' => $error !== '' ? '<div class="error">' . htmlspecialchars($error, ENT_QUOTES, 'UTF-8') . '</div>' : '',
-    '{{NOTICE_BLOCK}}' => $notice !== '' ? '<div class="notice">' . htmlspecialchars($notice, ENT_QUOTES, 'UTF-8') . '</div>' : '',
+    '{{BASE_PATH}}'    => core_esc($basePath),
+    '{{BANK_NAME}}'    => $bankName,
+    '{{ID_MIN_LEN}}'   => (string)$minLoginIdLen,
+    '{{PW_MIN_LEN}}'   => (string)$minPasswordLen,
+    '{{CSRF_TOKEN}}'   => core_esc($_SESSION['auth_csrf']),
+    '{{ERROR_BLOCK}}'  => $errorBlock,
+    '{{NOTICE_BLOCK}}' => $noticeBlock,
 ];
-core_render_layout($env, $pageTitle, '', str_replace(array_keys($vars), array_values($vars), (string)file_get_contents($bodyFile)), ['assets/auth/auth.css?v=1', 'assets/auth/forms.css?v=1']);
+core_render_layout($env, $pageTitle, '', strtr((string)file_get_contents($bodyFile), $vars), [], [], 'auth-body');

@@ -2,13 +2,14 @@ const modal = document.getElementById('site-qr-modal');
 const qrBox = document.getElementById('site-qr-box');
 const urlBox = document.getElementById('site-qr-url');
 const copyBtn = document.getElementById('btn-copy-site-qr');
-const closeBtn = document.getElementById('btn-close-site-qr');
 
-if (modal && qrBox && urlBox && closeBtn) {
+if (modal && qrBox && urlBox) {
     const siteUrl = `${window.location.origin}${window.location.pathname.replace(/\/[^\/]*$/, '/')}`;
 
-    const openSiteQr = (e) => {
-        e?.preventDefault();
+    const renderSiteQr = () => {
+        if (window.location.hash !== '#site-qr-modal') {
+            return;
+        }
         urlBox.textContent = siteUrl;
         qrBox.innerHTML = '';
 
@@ -27,11 +28,6 @@ if (modal && qrBox && urlBox && closeBtn) {
         if (copyBtn) {
             copyBtn.textContent = 'URLをコピーする';
         }
-        modal.removeAttribute('hidden');
-    };
-
-    const closeSiteQr = () => {
-        modal.setAttribute('hidden', '');
     };
 
     const copySiteUrl = async () => {
@@ -49,24 +45,7 @@ if (modal && qrBox && urlBox && closeBtn) {
         }
     };
 
-    document.addEventListener('click', (e) => {
-        if (e.target instanceof Element && e.target.closest('.site-logo-link, .auth-logo')) {
-            openSiteQr(e);
-        }
-    });
-
+    window.addEventListener('hashchange', renderSiteQr);
+    renderSiteQr();
     copyBtn?.addEventListener('click', copySiteUrl);
-    closeBtn.addEventListener('click', closeSiteQr);
-
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-            closeSiteQr();
-        }
-    });
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modal.hasAttribute('hidden')) {
-            closeSiteQr();
-        }
-    });
 }

@@ -10,7 +10,11 @@ if (!defined('MODULES_DIR')) {
 #[\NoDiscard]
 function admin_execute_daily_closing(PDO $pdo, string $businessDate, int $actorId): string
 {
-    $jstObj = date_create_immutable('now', timezone_open('Asia/Tokyo'));
+    $jstZone = timezone_open('Asia/Tokyo');
+    $jstObj = false;
+    if ($jstZone !== false) {
+        $jstObj = date_create_immutable('now', $jstZone);
+    }
     $todayJst = date('Y-m-d');
     if ($jstObj !== false) {
         $todayJst = $jstObj->format('Y-m-d');
@@ -28,6 +32,13 @@ function admin_execute_daily_closing(PDO $pdo, string $businessDate, int $actorI
     try {
         $pdo->beginTransaction();
 
+        $sysLockStmt = $pdo->prepare('SELECT id FROM accounts WHERE id = 0 FOR UPDATE');
+        $sysLockStmt->execute();
+        if ($sysLockStmt->fetchColumn() === false) {
+            $pdo->rollBack();
+            return 'システム勘定が見つかりません。';
+        }
+
         $sqlPrev = 'SELECT business_date, closing_hash FROM daily_closings ORDER BY business_date DESC LIMIT 1 FOR UPDATE';
         $prevStmt = $pdo->query($sqlPrev);
         $prevRow = false;
@@ -44,7 +55,7 @@ function admin_execute_daily_closing(PDO $pdo, string $businessDate, int $actorI
         }
 
         $sqlDay = <<<SQL
-SELECT COALESCE(SUM(l.debit_amount), 0) AS db, COALESCE(SUM(l.credit_amount), 0) AS cr
+SELECT CAST(COALESCE(SUM(l.debit_amount), 0) AS SIGNED) AS db, CAST(COALESCE(SUM(l.credit_amount), 0) AS SIGNED) AS cr
 FROM ledger_entries l
 INNER JOIN tx_groups g ON l.tx_group_id = g.id
 WHERE g.business_date = :bd
@@ -61,7 +72,7 @@ SQL;
         }
 
         $sqlTot = <<<SQL
-SELECT l.subject_code, s.category, COALESCE(SUM(l.debit_amount), 0) AS db, COALESCE(SUM(l.credit_amount), 0) AS cr
+SELECT l.subject_code, s.category, CAST(COALESCE(SUM(l.debit_amount), 0) AS SIGNED) AS db, CAST(COALESCE(SUM(l.credit_amount), 0) AS SIGNED) AS cr
 FROM ledger_entries l
 INNER JOIN tx_groups g ON l.tx_group_id = g.id
 INNER JOIN account_subjects s ON l.subject_code = s.subject_code
@@ -93,7 +104,7 @@ SQL;
             return '勘定系恒等式エラー：発券高累計と総預金残高・純収益累計が一致しません。';
         }
 
-        $cHash = hash('sha256', $prevHash . '|' . $businessDate . '|' . $dayDb . '|' . $deposit . '|' . $issuance . '|' . $netRev);
+        $cHash = hash('sha256', $prevHash . '|' . $businessDate . '|' . $dayDb . '|' . $deposit . '|' . $issuance . '|' . $netRev . '|' . $actorId);
         $sqlIns = <<<SQL
 INSERT INTO daily_closings (business_date, total_debit_yen, total_credit_yen, total_deposit_yen, total_issuance_yen, total_fee_revenue_yen, closed_by_account_id, prev_hash, closing_hash, closed_at)
 VALUES (:bd, :db, :cr, :dep, :iss, :fee, :act, :ph, :ch, NOW(6))

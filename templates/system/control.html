@@ -1,55 +1,61 @@
+<!-- ================= [BLOCK: CONTROL_MAIN] ここからコピー ================= -->
 {{ERROR_BLOCK}}
 {{NOTICE_BLOCK}}
+
 <div class="card">
-    <h3>システム緊急メンテナンス</h3>
-    <p class="font-bold">
-        稼働状況：<span class="badge {{STOP_CLASS}}">{{STOP_STATUS}}</span>
+    <h2>システム緊急メンテナンス</h2>
+    <p class="text-bold">
+        稼働状況：<span class="{{STOP_CLASS}}">{{STOP_STATUS}}</span>
     </p>
-    <p class="text-muted text-sm">異常なアクセスや不正利用を見つけたとき、銀行のすべての画面を一時停止してメンテナンス画面に切り替えます。</p>
+    <p class="text-sub">異常なアクセスや不正利用を見つけたとき、銀行のすべての画面を一時停止してメンテナンス画面に切り替えます。</p>
     <form method="post" data-confirm="「{{STOP_BTN_LABEL}}」を実行します。よろしいですか？">
         <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
         <input type="hidden" name="action" value="{{STOP_ACTION}}">
         <button type="submit" class="{{STOP_BTN_CLASS}}">{{STOP_BTN_LABEL}}</button>
     </form>
 </div>
+
 <div class="card">
-    <h3>ログイン制限解除</h3>
-    <p class="font-bold">
-        制限状態：<span class="badge {{EVENT_CLASS}}">{{EVENT_STATUS}}</span>
+    <h2>ログイン制限解除</h2>
+    <p class="text-bold">
+        制限状態：<span class="{{EVENT_CLASS}}">{{EVENT_STATUS}}</span>
     </p>
-    <p class="text-muted text-sm">共用Wi-Fiを使うときや、端末をみんなで使い回すときは解除してください。</p>
+    <p class="text-sub">共用Wi-Fiを使うときや、端末をみんなで使い回すときは解除してください。</p>
     <form method="post" data-confirm="「{{EVENT_BTN_LABEL}}」を実行します。よろしいですか？">
         <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
         <input type="hidden" name="action" value="{{EVENT_ACTION}}">
         <button type="submit" class="{{EVENT_BTN_CLASS}}">{{EVENT_BTN_LABEL}}</button>
     </form>
 </div>
+
 {{BANK_SETTINGS_BLOCK}}
+
 <div class="card">
-    <div class="sys-title-row">
-        <h3 class="mb-0">肩書（ランク）・送金手数料・バッジ設定</h3>
+    <div class="inline-row">
+        <h2 class="mb-0">肩書（ランク）・送金手数料・バッジ設定</h2>
         <details class="help-tip">
-            <summary aria-label="ランク値の権限説明を表示">？</summary>
-            <p>
+            <summary class="help-badge" aria-label="ランク値の権限説明を表示">？</summary>
+            <p class="help-body">
                 <strong>ランク値ごとにできること</strong><br>
                 ・マイナス値（-1以下）：制限アカウント（凍結・保留・スパム用）<br>
                 ・0〜99：一般顧客（送金・受取QR・通帳のみ）<br>
                 ・100〜199（インターン）：新規口座の承認（残高の閲覧・操作不可）＋決算書・総勘定元帳の閲覧<br>
-                ・200〜299（行員）：窓口業務（口座承認・凍結・自分未満のランク変更）<br>
-                ・300〜399（主任）：行員権限 ＋ 決算書・総勘定元帳の閲覧<br>
-                ・400〜999（役員）：主任権限 ＋ 外部連携・API管理、メンテナンス中の業務<br>
-                ・1000以上（頭取）：通貨発行・回収、システム制御、全権限
+                ・200〜299（行員）：窓口業務（口座承認・凍結・一般顧客のランク付与［0〜30まで］）<br>
+                ・300〜399（主任）：行員権限 ＋ 金庫からの窓口配布 ＋ 人事権（自分未満の役職・ランク変更）<br>
+                ・400〜999（役員）：主任権限 ＋ 決算書・総勘定元帳の閲覧 ＋ 外部連携・API管理 ＋ メンテナンス中の業務<br>
+                ・1000以上（頭取）：通貨発行・回収、日次締め確定、仮パスワード発行、システム制御、全権限
             </p>
         </details>
     </div>
-    <div class="sys-table-scroll">
-        <table class="sys-rank-table">
+
+    <div class="table-wrap">
+        <table>
             <thead>
                 <tr>
-                    <th class="num">ランク値</th>
+                    <th class="text-right">ランク値</th>
                     <th>バッジ</th>
                     <th>肩書名</th>
-                    <th class="num">手数料（{{CURRENCY_UNIT}}）</th>
+                    <th class="text-right">手数料（{{CURRENCY_UNIT}}）</th>
                     <th>表示</th>
                     <th>背景 / 文字色</th>
                     <th>操作</th>
@@ -60,35 +66,146 @@
             </tbody>
         </table>
     </div>
-    <form method="post" class="sys-add-form">
+
+    <form method="post">
         <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
         <input type="hidden" name="action" value="rank_add">
-        <h4 class="sys-add-title">新しい肩書（ランク）を追加</h4>
-        <div class="sys-add-grid">
+        <h3>新しい肩書（ランク）を追加</h3>
+        <div class="grid-4">
             <div>
-                <label class="text-sm" for="new-rank-value">ランク値（整数・重複不可）</label>
-                <input type="number" id="new-rank-value" name="rank_value" min="-99" max="9999" step="1" placeholder="例: 15" class="mb-0" required>
+                <label for="new-rank-value">ランク値（整数・重複不可）</label>
+                <input type="number" id="new-rank-value" name="rank_value" min="-99" max="9999" step="1" placeholder="例: 15" required>
             </div>
             <div>
-                <label class="text-sm" for="new-rank-label">肩書名</label>
-                <input type="text" id="new-rank-label" name="label" maxlength="20" placeholder="例: 出店" class="mb-0" required>
+                <label for="new-rank-label">肩書名</label>
+                <input type="text" id="new-rank-label" name="label" maxlength="20" placeholder="例: 出店" required>
             </div>
             <div>
-                <label class="text-sm" for="new-rank-fee">手数料（{{CURRENCY_UNIT}}）</label>
-                <input type="number" id="new-rank-fee" name="fee" min="0" max="1000000" step="1" value="0" class="mb-0" required>
+                <label for="new-rank-fee">手数料（{{CURRENCY_UNIT}}）</label>
+                <input type="number" id="new-rank-fee" name="fee" min="0" max="1000000" step="1" value="0" required>
             </div>
             <div>
-                <label class="text-sm">バッジ表示・配色</label>
-                <div class="sys-color-pair">
-                    <label class="sys-check-label">
+                <label>バッジ表示・配色</label>
+                <div class="inline-row">
+                    <label class="radio-inline">
                         <input type="checkbox" name="show_badge" value="1" checked>
                         <span>表示</span>
                     </label>
-                    <input type="color" name="bg_color" value="#0f766e" class="sys-color-picker" aria-label="新規肩書の背景色" title="背景色">
-                    <input type="color" name="text_color" value="#ffffff" class="sys-color-picker" aria-label="新規肩書の文字色" title="文字色">
+                    <input type="color" name="bg_color" value="#0f766e" aria-label="新規肩書の背景色" title="背景色">
+                    <input type="color" name="text_color" value="#ffffff" aria-label="新規肩書の文字色" title="文字色">
                 </div>
             </div>
         </div>
-        <button type="submit" class="btn-accent">この肩書を追加する</button>
+        <button type="submit">この肩書を追加する</button>
     </form>
 </div>
+<!-- ================= [BLOCK: CONTROL_MAIN] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: BANK_SETTINGS_CARD] ここからコピー ================= -->
+<div class="card">
+    <h2>銀行基本設定・中央銀行連携（銀行コード）</h2>
+    <p class="text-bold">
+        現在の所属区分：<span class="{{BANK_MODE_CLASS}}">{{BANK_MODE_LABEL}}</span>
+    </p>
+    <form method="post" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+        <input type="hidden" name="action" value="bank_settings">
+
+        <div class="inline-row">
+            <label for="sys_bank_code" class="mb-0">銀行コード（4桁数字・初期値 0000）</label>
+            <details class="help-tip">
+                <summary class="help-badge" aria-label="銀行コードの説明を表示">？</summary>
+                <p class="help-body">銀行コードが 0000 のときは単独・中央銀行モードとして通貨の新規発行が可能です。中央銀行から審査後に発行された銀行コード（0000以外の4桁数字）を設定すると、通貨の新規発行（＋増やす）ボタンは自動的に非表示になります。</p>
+            </details>
+        </div>
+        <input type="text" id="sys_bank_code" name="bank_code" value="{{BANK_CODE}}" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="0000">
+
+        <label for="sys_central_url">中央銀行 接続先URL（加盟時に入力）</label>
+        <input type="url" id="sys_central_url" name="central_bank_url" value="{{CENTRAL_BANK_URL}}" maxlength="200" placeholder="例: https://example.com">
+
+        <label for="sys_central_key">中央銀行 APIキー（加盟時に入力・現在：{{CENTRAL_KEY_STATUS}}）</label>
+        <input type="password" id="sys_central_key" name="central_bank_api_key" value="" maxlength="200" placeholder="{{CENTRAL_KEY_PLACEHOLDER}}">
+
+        <label for="sys_bank_name">銀行名（コミュニティ名）</label>
+        <input type="text" id="sys_bank_name" name="bank_name" value="{{BANK_NAME}}" maxlength="40" required placeholder="Kingyo">
+
+        <label for="sys_bank_subtitle">サブタイトル</label>
+        <input type="text" id="sys_bank_subtitle" name="bank_subtitle" value="{{BANK_SUBTITLE}}" maxlength="60" required placeholder="ミニネット銀行システム">
+
+        <label for="sys_currency_unit">通貨単位</label>
+        <input type="text" id="sys_currency_unit" name="currency_unit" value="{{CURRENCY_UNIT}}" maxlength="10" required placeholder="円">
+
+        <label for="sys_min_id_len">ログインIDの最小文字数（1〜32）</label>
+        <input type="number" id="sys_min_id_len" name="min_login_id_len" value="{{MIN_LOGIN_ID_LEN}}" inputmode="numeric" min="1" max="32" step="1" required>
+
+        <label for="sys_min_pw_len">パスワードの最小文字数（1〜32）</label>
+        <input type="number" id="sys_min_pw_len" name="min_password_len" value="{{MIN_PASSWORD_LEN}}" inputmode="numeric" min="1" max="32" step="1" required>
+
+        <label class="radio-inline">
+            <input type="checkbox" name="enable_tip" value="1" {{TIP_CHECKED}}>
+            <span>お支払い画面でチップ機能を有効にする</span>
+        </label>
+
+        <button type="submit">銀行設定を保存する</button>
+    </form>
+    {{LEAVE_CENTRAL_BLOCK}}
+</div>
+<!-- ================= [BLOCK: BANK_SETTINGS_CARD] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: LEAVE_CENTRAL_FORM] ここからコピー ================= -->
+<form method="post" data-confirm="中央銀行から脱退し、銀行コードを 0000 に戻しますか？（通貨の新規発行が再び可能になります）">
+    <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+    <input type="hidden" name="action" value="bank_leave_central">
+    <button type="submit" class="btn-danger">中央銀行から脱退する（0000に戻す）</button>
+</form>
+<!-- ================= [BLOCK: LEAVE_CENTRAL_FORM] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: RANK_ROW] ここからコピー ================= -->
+<tr>
+    <td class="text-right">
+        <strong>{{RANK_VALUE}}</strong>
+        <div class="text-sub">{{ZONE_LABEL}}</div>
+    </td>
+    <td>
+        <span class="{{BADGE_CLASS}}">{{LABEL}}</span>
+    </td>
+    <td>
+        <form method="post" id="rank-form-{{RANK_VALUE}}">
+            <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+            <input type="hidden" name="action" value="rank_save">
+            <input type="hidden" name="rank_value" value="{{RANK_VALUE}}">
+        </form>
+        <input type="text" name="label" form="rank-form-{{RANK_VALUE}}" value="{{LABEL}}" maxlength="20" class="mb-0" aria-label="ランク{{RANK_VALUE}}の肩書名" required>
+    </td>
+    <td class="text-right">
+        <input type="number" name="fee" form="rank-form-{{RANK_VALUE}}" value="{{FEE}}" min="0" max="1000000" step="1" class="mb-0" aria-label="ランク{{RANK_VALUE}}の送金手数料" required>
+    </td>
+    <td>
+        <label class="radio-inline mb-0">
+            <input type="checkbox" name="show_badge" form="rank-form-{{RANK_VALUE}}" value="1"{{SHOW_CHECKED}}>
+            <span>表示</span>
+        </label>
+    </td>
+    <td>
+        <div class="inline-row mb-0">
+            <input type="color" name="bg_color" form="rank-form-{{RANK_VALUE}}" value="{{BG_COLOR}}" class="mb-0" aria-label="ランク{{RANK_VALUE}}の背景色" title="背景色">
+            <input type="color" name="text_color" form="rank-form-{{RANK_VALUE}}" value="{{TEXT_COLOR}}" class="mb-0" aria-label="ランク{{RANK_VALUE}}の文字色" title="文字色">
+        </div>
+    </td>
+    <td>
+        <div class="inline-row mb-0">
+            <button type="submit" form="rank-form-{{RANK_VALUE}}" class="btn-sm btn-primary">保存</button>
+            {{DELETE_CELL}}
+        </div>
+    </td>
+</tr>
+<!-- ================= [BLOCK: RANK_ROW] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: RANK_DELETE_FORM] ここからコピー ================= -->
+<form method="post" data-confirm="肩書「{{LABEL}}（{{RANK_VALUE}}）」を削除しますか？">
+    <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+    <input type="hidden" name="action" value="rank_delete">
+    <input type="hidden" name="rank_value" value="{{RANK_VALUE}}">
+    <button type="submit" class="btn-danger btn-sm">削除</button>
+</form>
+<!-- ================= [BLOCK: RANK_DELETE_FORM] ここまでコピー ================= -->

@@ -10,15 +10,15 @@ if (!defined('MODULES_DIR')) {
 #[\NoDiscard]
 function admin_fmt_stmt_row(string $label, int $amount, string $cls = '', string $currencyUnit = '円'): string
 {
-    $tdCls = 'num';
+    $tdCls = 'text-right';
     if ($cls !== '') {
-        $tdCls = 'num ' . $cls;
+        $tdCls = 'text-right ' . $cls;
     }
     return '<tr><td>' . admin_esc($label) . '</td><td class="' . $tdCls . '">' . number_format($amount) . ' ' . admin_esc($currencyUnit) . '</td></tr>';
 }
 
 #[\NoDiscard]
-function admin_build_financial_statements(array $tbRows, string $currencyUnit = '円'): string
+function admin_build_financial_statements(string $rawLedgerTpl, array $tbRows, string $currencyUnit = '円'): string
 {
     $unitEsc = admin_esc($currencyUnit);
     $rows = ['asset' => '', 'liability' => '', 'equity' => '', 'revenue' => '', 'expense' => ''];
@@ -35,9 +35,9 @@ function admin_build_financial_statements(array $tbRows, string $currencyUnit = 
     $totalEquity = 0;
     $totalLiabEq = 0;
     $equityRatio = '0.00%';
-    $netCls = 'text-accent font-bold';
-    $kpiNetCls = 'kpi-accent';
-    $emptyRow = '<tr><td colspan="2" class="table-empty">該当科目なし</td></tr>';
+    $netCls = 'ok';
+    $kpiNetCls = 'ok';
+    $emptyRow = '<tr><td colspan="2" class="text-center text-sub">該当科目なし</td></tr>';
     $warnHtml = '';
     $vars = [];
 
@@ -72,8 +72,8 @@ function admin_build_financial_statements(array $tbRows, string $currencyUnit = 
         $equityRatio = number_format(($totalEquity / $sums['asset']) * 100, 2) . '%';
     }
     if ($netIncome < 0) {
-        $netCls = 'text-danger font-bold';
-        $kpiNetCls = 'kpi-danger';
+        $netCls = 'err';
+        $kpiNetCls = 'err';
     }
 
     if ($sums['asset'] !== $totalLiabEq) {
@@ -121,5 +121,5 @@ function admin_build_financial_statements(array $tbRows, string $currencyUnit = 
         '{{PL_NET_INCOME_CLS}}'     => $netCls,
     ];
 
-    return $warnHtml . strtr(admin_load_tpl('/admin/ledger_statements.html'), $vars);
+    return $warnHtml . strtr(admin_extract_block($rawLedgerTpl, 'FINANCIAL_STATEMENTS'), $vars);
 }

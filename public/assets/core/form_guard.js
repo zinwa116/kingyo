@@ -1,4 +1,4 @@
-import './form_input_helpers.js?v=1';
+import './form_input_helpers.js';
 
 const currencyUnit = () => document.body?.dataset?.currency || '円';
 
@@ -28,4 +28,3 @@ document.querySelectorAll('form').forEach((form) => {
         }
     });
 });
-

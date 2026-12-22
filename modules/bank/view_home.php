@@ -13,7 +13,10 @@ require_once MODULES_DIR . '/bank/receipt.php';
 function bank_load_tpl(string $relPath): string
 {
     $fullPath = TEMPLATES_DIR . $relPath;
-    $content = is_file($fullPath) ? file_get_contents($fullPath) : false;
+    $content = false;
+    if (is_file($fullPath)) {
+        $content = file_get_contents($fullPath);
+    }
     if ($content === false) {
         throw new RuntimeException('Template not found: ' . $relPath);
     }
@@ -21,10 +24,30 @@ function bank_load_tpl(string $relPath): string
 }
 
 #[\NoDiscard]
+function bank_extract_block(string $tpl, string $blockName): string
+{
+    $startTag = '<!-- ================= [BLOCK: ' . $blockName . '] ここからコピー ================= -->';
+    $endTag = '<!-- ================= [BLOCK: ' . $blockName . '] ここまでコピー ================= -->';
+    $startPos = strpos($tpl, $startTag);
+    if ($startPos === false) {
+        return '';
+    }
+    $contentStart = $startPos + strlen($startTag);
+    $endPos = strpos($tpl, $endTag, $contentStart);
+    if ($endPos === false) {
+        return '';
+    }
+    return trim(substr($tpl, $contentStart, $endPos - $contentStart));
+}
+
+#[\NoDiscard]
 function bank_get_base_path(): string
 {
     $scriptDir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? ''))), '/');
-    return ($scriptDir === '' || $scriptDir === '/') ? '' : $scriptDir;
+    if ($scriptDir === '' || $scriptDir === '/') {
+        return '';
+    }
+    return $scriptDir;
 }
 
 #[\NoDiscard]
@@ -51,15 +74,15 @@ function bank_build_mode_tabs(string $activeTab): string
         'passbook' => ['url' => $base . '/passbook', 'label' => '通帳'],
     ];
 
-    $html = '<nav class="mode-tabs" aria-label="画面切り替え">';
+    $html = '<nav class="tabs" aria-label="画面切り替え">';
     foreach ($tabs as $key => $tab) {
-        $tabClass = 'mode-tab';
+        $tabClass = 'tab';
         $ariaAttr = '';
         if ($activeTab === $key) {
-            $tabClass = 'mode-tab is-active';
+            $tabClass = 'tab tab-active';
             $ariaAttr = ' aria-current="page"';
         }
-        $html .= '<a href="' . $tab['url'] . '" class="' . $tabClass . '"' . $ariaAttr . '>' . $icons[$key] . '<span>' . $tab['label'] . '</span></a>';
+        $html .= '<a href="' . $tab['url'] . '" class="' . $tabClass . '"' . $ariaAttr . '>' . $icons[$key] . ' <span>' . $tab['label'] . '</span></a>';
     }
     return $html . '</nav>';
 }
@@ -71,8 +94,13 @@ function bank_fetch_account_summary(PDO $pdo, int $accountId): array
     $stmt->execute([':id' => $accountId]);
     $acc = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    $nickname = bank_esc($acc !== false ? (string)$acc['nickname'] : (string)($_SESSION['nickname'] ?? ''));
-    $roleRank = $acc !== false ? (int)$acc['role_rank'] : (int)($_SESSION['role_rank'] ?? 0);
+    $nicknameRaw = (string)($_SESSION['nickname'] ?? '');
+    $roleRank = (int)($_SESSION['role_rank'] ?? 0);
+    if ($acc !== false) {
+        $nicknameRaw = (string)$acc['nickname'];
+        $roleRank = (int)$acc['role_rank'];
+    }
+    $nickname = bank_esc($nicknameRaw);
 
     $stmtBal = $pdo->prepare("SELECT COALESCE(SUM(credit_amount), 0) - COALESCE(SUM(debit_amount), 0) FROM ledger_entries WHERE account_id = :id AND subject_code = '2010'");
     $stmtBal->execute([':id' => $accountId]);
@@ -91,27 +119,45 @@ function bank_render_home_screen(PDO $pdo, array $env, int $accountId, string $e
     $roleRank = $info['roleRank'];
     $basePath = bank_esc(bank_get_base_path());
     $unit = bank_esc(core_get_currency_unit($env));
+    $homeTpl = bank_load_tpl('/bank/home.html');
 
     $fee = core_get_transfer_fee_yen($roleRank);
-    $feeText = ($fee > 0) ? ('送金手数料：' . number_format($fee) . ' ' . $unit) : '手数料無料';
+    $feeText = '手数料無料';
+    if ($fee > 0) {
+        $feeText = '送金手数料：' . number_format($fee) . ' ' . $unit;
+    }
 
     $presetTo = '';
     if (isset($_GET['to']) && is_string($_GET['to']) && preg_match('/^[1-9][0-9]{0,17}$/', trim($_GET['to']))) {
         $presetTo = trim($_GET['to']);
     }
 
-    $summaryVars = [
+    $errHtml = '';
+    if ($error !== '') {
+        $errHtml = '<div class="error">' . bank_esc($error) . '</div>';
+    }
+
+    $notHtml = '';
+    if ($notice !== '') {
+        $notHtml = '<div class="notice">' . bank_esc($notice) . '</div>';
+    }
+
+    $honorific = ' 様';
+    if (core_is_staff($roleRank)) {
+        $honorific = '';
+    }
+
+    $summary = strtr(bank_extract_block($homeTpl, 'SUMMARY'), [
         '{{BASE_PATH}}'     => $basePath,
-        '{{ERROR_BLOCK}}'   => ($error !== '') ? '<div class="error">' . bank_esc($error) . '</div>' : '',
-        '{{NOTICE_BLOCK}}'  => ($notice !== '') ? '<div class="notice">' . bank_esc($notice) . '</div>' : '',
+        '{{ERROR_BLOCK}}'   => $errHtml,
+        '{{NOTICE_BLOCK}}'  => $notHtml,
         '{{NICKNAME}}'      => $nickname,
-        '{{HONORIFIC}}'     => core_is_staff($roleRank) ? '' : ' 様',
+        '{{HONORIFIC}}'     => $honorific,
         '{{ACCOUNT_NO}}'    => (string)$accountId,
         '{{BALANCE}}'       => $info['balance'],
         '{{CURRENCY_UNIT}}' => $unit,
         '{{RANK_BADGE}}'    => bank_build_rank_badge($roleRank),
-    ];
-    $summary = strtr(bank_load_tpl('/bank/home_summary.html'), $summaryVars);
+    ]);
 
     $tipRaw = strtolower(trim((string)($env['ENABLE_TIP'] ?? 'true')));
     $tipEnabled = !in_array($tipRaw, ['false', '0', 'off', 'no'], true);
@@ -119,10 +165,10 @@ function bank_render_home_screen(PDO $pdo, array $env, int $accountId, string $e
     $tipCardHtml = '';
     if ($tipEnabled) {
         $tipHintSuffix = '（チップ追加OK）';
-        $tipCardHtml = strtr(bank_load_tpl('/bank/tip_card.html'), ['{{CURRENCY_UNIT}}' => $unit]);
+        $tipCardHtml = strtr(bank_extract_block($homeTpl, 'TIP_CARD'), ['{{CURRENCY_UNIT}}' => $unit]);
     }
 
-    $transferVars = [
+    $transfer = strtr(bank_extract_block($homeTpl, 'TRANSFER_FORM'), [
         '{{BASE_PATH}}'       => $basePath,
         '{{CSRF_TOKEN}}'      => bank_esc((string)($_SESSION['bank_csrf'] ?? '')),
         '{{FEE_INFO}}'        => bank_esc($feeText),
@@ -130,25 +176,17 @@ function bank_render_home_screen(PDO $pdo, array $env, int $accountId, string $e
         '{{TIP_HINT_SUFFIX}}' => $tipHintSuffix,
         '{{TIP_CARD}}'        => $tipCardHtml,
         '{{CURRENCY_UNIT}}'   => $unit,
-    ];
-    $transfer = strtr(bank_load_tpl('/bank/transfer_form.html'), $transferVars);
+    ]);
 
     $body = bank_build_mode_tabs('home')
         . bank_pop_receipt_html($pdo, $accountId, $nickname, $roleRank, $unit)
         . $summary
         . $transfer;
 
-    $extraCss = [
-        'assets/bank/bank.css?v=1',
-        'assets/bank/badges.css?v=1',
-        'assets/bank/forms.css?v=1',
-        'assets/bank/qr_print.css?v=1',
-        'assets/bank/receipt.css?v=1',
-    ];
     $extraJs = [
         'assets/core/jsQR.js',
-        'assets/bank/qr_scan.js?v=1',
-        'assets/bank/lookup.js?v=1',
+        'assets/bank/qr_scan.js',
+        'assets/bank/lookup.js',
     ];
-    core_render_layout($env, '支払う', bank_build_nav($roleRank), $body, $extraCss, $extraJs);
+    core_render_layout($env, '支払う', bank_build_nav($roleRank), $body, [], $extraJs);
 }

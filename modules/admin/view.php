@@ -22,18 +22,41 @@ function admin_esc(string $value): string
 function admin_get_base_path(): string
 {
     $scriptDir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? ''))), '/');
-    return ($scriptDir === '' || $scriptDir === '/') ? '' : $scriptDir;
+    if ($scriptDir === '' || $scriptDir === '/') {
+        return '';
+    }
+    return $scriptDir;
 }
 
 #[\NoDiscard]
 function admin_load_tpl(string $relPath): string
 {
     $fullPath = TEMPLATES_DIR . $relPath;
-    $content = is_file($fullPath) ? file_get_contents($fullPath) : false;
-    if ($content === false) {
+    if (!is_file($fullPath)) {
         throw new RuntimeException('Template not found: ' . $relPath);
     }
+    $content = file_get_contents($fullPath);
+    if ($content === false) {
+        throw new RuntimeException('Template read failed: ' . $relPath);
+    }
     return $content;
+}
+
+#[\NoDiscard]
+function admin_extract_block(string $template, string $blockName): string
+{
+    $startMarker = '<!-- ================= [BLOCK: ' . $blockName . '] ここからコピー ================= -->';
+    $endMarker = '<!-- ================= [BLOCK: ' . $blockName . '] ここまでコピー ================= -->';
+    $startPos = strpos($template, $startMarker);
+    if ($startPos === false) {
+        return '';
+    }
+    $contentStart = $startPos + strlen($startMarker);
+    $endPos = strpos($template, $endMarker, $contentStart);
+    if ($endPos === false) {
+        return '';
+    }
+    return trim(substr($template, $contentStart, $endPos - $contentStart));
 }
 
 function admin_render_office(PDO $pdo, array $env, int $myRank, string $search, string $error, string $notice): void
@@ -45,17 +68,33 @@ function admin_render_office(PDO $pdo, array $env, int $myRank, string $search, 
     $isCentral = core_is_central_bank($env);
 
     $totStmt = $pdo->query("SELECT CAST(COALESCE(SUM(credit_amount), 0) AS SIGNED) - CAST(COALESCE(SUM(debit_amount), 0) AS SIGNED) FROM ledger_entries WHERE account_id > 0 AND subject_code = '2010'");
-    $totalSupply = ($totStmt !== false) ? (int)$totStmt->fetchColumn() : 0;
+    $totalSupply = 0;
+    if ($totStmt !== false) {
+        $totalSupply = (int)$totStmt->fetchColumn();
+    }
 
     $vaultStmt = $pdo->query("SELECT CAST(COALESCE(SUM(credit_amount), 0) AS SIGNED) - CAST(COALESCE(SUM(debit_amount), 0) AS SIGNED) FROM ledger_entries WHERE account_id = 1 AND subject_code = '2010'");
-    $vaultSupply = ($vaultStmt !== false) ? (int)$vaultStmt->fetchColumn() : 0;
+    $vaultSupply = 0;
+    if ($vaultStmt !== false) {
+        $vaultSupply = (int)$vaultStmt->fetchColumn();
+    }
 
     $cntStmt = $pdo->query('SELECT COUNT(*) FROM accounts WHERE id > 1');
-    $accountCount = ($cntStmt !== false) ? (int)$cntStmt->fetchColumn() : 0;
+    $accountCount = 0;
+    if ($cntStmt !== false) {
+        $accountCount = (int)$cntStmt->fetchColumn();
+    }
+
+    $rawOfficeTpl = admin_load_tpl('/admin/office.html');
 
     $presidentBlock = '';
     if (core_is_president($myRank)) {
-        $addOpt = $isCentral ? '<label><input type="radio" name="mode" value="add" checked> 追加発行（＋増やす）</label>' : '';
+        $addOpt = '';
+        $subChecked = 'checked';
+        if ($isCentral) {
+            $addOpt = '<label class="radio-inline"><input type="radio" name="mode" value="add" checked> 追加発行（＋増やす）</label>';
+            $subChecked = '';
+        }
         $presVars = [
             '{{BASE_PATH}}'       => $basePath,
             '{{CSRF_TOKEN}}'      => $csrf,
@@ -65,16 +104,12 @@ function admin_render_office(PDO $pdo, array $env, int $myRank, string $search, 
             '{{USER_SUPPLY}}'     => number_format($totalSupply - $vaultSupply),
             '{{CURRENCY_UNIT}}'   => $unitEsc,
             '{{ADD_MODE_OPTION}}' => $addOpt,
-            '{{SUB_CHECKED}}'     => $isCentral ? '' : 'checked',
+            '{{SUB_CHECKED}}'     => $subChecked,
         ];
-        $presidentBlock = strtr(admin_load_tpl('/admin/president_supply.html'), $presVars);
+        $presidentBlock = strtr(admin_extract_block($rawOfficeTpl, 'PRESIDENT_SUPPLY'), $presVars);
     }
 
     $disburseBlock = '';
-    $extraCss = [
-        'assets/admin/admin.css?v=1',
-        'assets/admin/tables.css?v=1',
-    ];
     $extraJs = [];
 
     if ($myRank >= 300) {
@@ -84,25 +119,34 @@ function admin_render_office(PDO $pdo, array $env, int $myRank, string $search, 
             '{{VAULT_BALANCE}}' => number_format($vaultSupply),
             '{{CURRENCY_UNIT}}' => $unitEsc,
         ];
-        $disburseBlock = strtr(admin_load_tpl('/admin/disburse_card.html'), $disburseVars);
-        $extraCss[] = 'assets/admin/disburse_qr.css?v=1';
+        $disburseBlock = strtr(admin_extract_block($rawOfficeTpl, 'DISBURSE_CARD'), $disburseVars);
         $extraJs = [
             'assets/core/jsQR.js',
-            'assets/admin/disburse_qr.js?v=1',
+            'assets/admin/disburse_qr.js',
         ];
+    }
+
+    $errorBlock = '';
+    if ($error !== '') {
+        $errorBlock = '<div class="error">' . admin_esc($error) . '</div>';
+    }
+
+    $noticeBlock = '';
+    if ($notice !== '') {
+        $noticeBlock = '<div class="notice">' . admin_esc($notice) . '</div>';
     }
 
     $accounts = admin_fetch_accounts($pdo, $search);
     $officeVars = [
         '{{BASE_PATH}}'       => $basePath,
-        '{{ERROR_BLOCK}}'     => ($error !== '') ? '<div class="error">' . admin_esc($error) . '</div>' : '',
-        '{{NOTICE_BLOCK}}'    => ($notice !== '') ? '<div class="notice">' . admin_esc($notice) . '</div>' : '',
+        '{{ERROR_BLOCK}}'     => $errorBlock,
+        '{{NOTICE_BLOCK}}'    => $noticeBlock,
         '{{PRESIDENT_BLOCK}}' => $presidentBlock,
         '{{DISBURSE_BLOCK}}'  => $disburseBlock,
         '{{SEARCH}}'          => admin_esc($search),
-        '{{ACCOUNT_ROWS}}'    => admin_build_rows_html($accounts, $myRank, $csrf, $basePath, $unit),
+        '{{ACCOUNT_ROWS}}'    => admin_build_rows_html($rawOfficeTpl, $accounts, $myRank, $csrf, $basePath, $unit),
     ];
-    $body = strtr(admin_load_tpl('/admin/office.html'), $officeVars);
+    $body = strtr(admin_extract_block($rawOfficeTpl, 'OFFICE_MAIN'), $officeVars);
 
-    core_render_layout($env, '銀行窓口（管理）', core_build_nav($myRank), $body, $extraCss, $extraJs);
+    core_render_layout($env, '銀行窓口（管理）', core_build_nav($myRank), $body, [], $extraJs);
 }

@@ -1,0 +1,171 @@
+#btn-generate-qr {
+    flex: 1
+}
+
+#btn-reset-qr {
+    width: auto
+}
+
+#qr-result-area {
+    margin-top: 1rem
+}
+
+#my-qr-box {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: .5rem;
+    padding: 1rem;
+    margin-bottom: .75rem
+}
+
+#my-qr-box img,
+#my-qr-box canvas {
+    display: block;
+    max-width: 100%;
+    height: auto
+}
+
+#my-qr-preview {
+    font-size: 1rem;
+    margin-bottom: 1rem
+}
+
+.qr-comment-box {
+    text-align: left
+}
+
+.qr-comment-body {
+    margin-top: .75rem
+}
+
+.btn-print {
+    background-color: #0f766e;
+    border-color: #0f766e
+}
+
+.btn-print:hover {
+    background-color: #115e59
+}
+
+#qr-print-sheet {
+    display: none
+}
+
+@page {
+    margin: 10mm
+}
+
+@media print {
+
+    body header,
+    body footer,
+    body .modal,
+    body main .tabs,
+    body main .card {
+        display: none
+    }
+
+    body {
+        background: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact
+    }
+
+    body main {
+        width: 100%;
+        max-width: none;
+        margin: 0
+    }
+
+    #qr-print-sheet {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 96vh;
+        border: 2px solid #000;
+        border-top: 10px solid #000;
+        border-radius: 1rem;
+        padding: 1.75rem 1.5rem 1.25rem;
+        text-align: center;
+        color: #000;
+        background: #fff;
+        break-inside: avoid
+    }
+
+    #print-shop-name {
+        width: 100%;
+        font-size: 1.85rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        padding-bottom: .75rem;
+        border-bottom: 2px solid #000
+    }
+
+    #print-memo {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-top: .5rem
+    }
+
+    #print-amount {
+        margin: .5rem 0
+    }
+
+    .print-fixed-amount {
+        display: block;
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: .35rem
+    }
+
+    .print-scan-en {
+        display: inline-block;
+        background: #000;
+        color: #fff;
+        font-size: .85rem;
+        font-weight: 700;
+        letter-spacing: .14em;
+        padding: .2rem .9rem;
+        border-radius: 999px;
+        margin-bottom: .35rem
+    }
+
+    .print-scan-ja {
+        display: block;
+        font-size: 1rem;
+        font-weight: 700
+    }
+
+    #print-qr-box {
+        padding: 1rem;
+        background: #fff;
+        border: 2px solid #000;
+        border-radius: 1rem
+    }
+
+    #print-qr-box img,
+    #print-qr-box canvas {
+        display: block;
+        width: 230px;
+        height: 230px
+    }
+
+    #print-catchcopy {
+        font-size: 1.15rem;
+        font-weight: 700;
+        border: 3px double #000;
+        padding: .5rem 1.25rem;
+        border-radius: .75rem
+    }
+
+    .print-footer {
+        width: 100%;
+        font-size: .85rem;
+        padding-top: .75rem;
+        border-top: 1px solid #000
+    }
+}

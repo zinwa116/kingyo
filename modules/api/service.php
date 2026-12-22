@@ -42,15 +42,7 @@ SQL;
 function api_handle_post(PDO $pdo, array $post): array
 {
     $action = (string)($post['action'] ?? '');
-    $name = '';
-    $rawMid = '';
-    $merchantId = 1;
-    $accStatus = false;
-    $prefix = '';
-    $fullKey = '';
-    $keyId = 0;
-    $testKey = '';
-    $found = false;
+    $isStopped = is_file(STORAGE_DIR . '/maintenance.lock') || api_is_emergency_stopped($pdo);
 
     if ($action === 'emergency_stop') {
         api_set_emergency_stop($pdo, true);
@@ -60,15 +52,19 @@ function api_handle_post(PDO $pdo, array $post): array
         api_set_emergency_stop($pdo, false);
         return ['issued_key' => '', 'error' => '', 'notice' => '緊急メンテナンスモードを解除し、システム全体の稼働を再開しました。'];
     }
+    if ($isStopped) {
+        return ['issued_key' => '', 'error' => '現在緊急メンテナンス中のため、APIキーの発行・操作は停止しています。', 'notice' => ''];
+    }
+
     if ($action === 'issue') {
         $name = trim((string)($post['service_name'] ?? ''));
-        $rawMid = trim((string)($post['merchant_account_id'] ?? '1'));
-        $merchantId = 1;
-        if ($rawMid !== '') {
+        $rawMid = trim((string)($post['merchant_account_id'] ?? ''));
+        $merchantId = 0;
+        if ($rawMid !== '' && preg_match('/^[1-9][0-9]{0,17}$/', $rawMid) === 1) {
             $merchantId = (int)$rawMid;
         }
-        if ($name === '' || mb_strlen($name, 'UTF-8') > 64 || $merchantId <= 0) {
-            return ['issued_key' => '', 'error' => '連携サービス名（1〜64文字）と有効な加盟店口座番号を入力してください。', 'notice' => ''];
+        if ($name === '' || mb_strlen($name, 'UTF-8') > 64 || $merchantId <= 1) {
+            return ['issued_key' => '', 'error' => '連携サービス名（1〜64文字）と有効な加盟店口座番号（2以上）を入力してください。', 'notice' => ''];
         }
         $sqlAcc = 'SELECT status FROM accounts WHERE id = :id LIMIT 1';
         $accStmt = $pdo->prepare($sqlAcc);
@@ -88,6 +84,7 @@ function api_handle_post(PDO $pdo, array $post): array
         ]);
         return ['issued_key' => $fullKey, 'error' => '', 'notice' => '新しいAPIキーを発行しました。必ず今すぐ控えてください。'];
     }
+
     if ($action === 'revoke') {
         $keyId = (int)($post['key_id'] ?? 0);
         if ($keyId <= 0) {
@@ -97,6 +94,7 @@ function api_handle_post(PDO $pdo, array $post): array
         $pdo->prepare($sqlRev)->execute([':id' => $keyId]);
         return ['issued_key' => '', 'error' => '', 'notice' => 'APIキーを即時停止しました。'];
     }
+
     if ($action === 'test') {
         $testKey = trim((string)($post['test_key'] ?? ''));
         $sqlChk = 'SELECT service_name, status FROM api_keys WHERE key_hash = :hash LIMIT 1';

@@ -1,22 +1,21 @@
 <div class="auth-screen">
-    <div class="card">
-        <img src="assets/img/logo.svg" alt="{{BANK_NAME}}" class="auth-logo">
+    <div class="card mb-0">
+        <a href="#site-qr-modal"><img src="{{BASE_PATH}}/assets/img/logo.svg" alt="{{BANK_NAME}}" class="auth-logo"></a>
         {{NOTICE_BLOCK}}
         {{ERROR_BLOCK}}
-        <form method="post" action="login">
+        <form method="post" action="{{BASE_PATH}}/login">
             <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
             <label for="login_id">ログインID</label>
             <input type="text" id="login_id" name="login_id" required autocomplete="username">
             <label for="password">パスワード</label>
             <div class="pw-field-wrap">
-                <input type="password" id="password" name="password" required autocomplete="current-password">
+                <input type="password" id="password" name="password" class="pw-input" required autocomplete="current-password">
                 <button type="button" class="pw-toggle-btn" aria-label="パスワードの表示切り替え">表示</button>
             </div>
             <button type="submit">ログイン</button>
         </form>
-        <div class="auth-switch">
-            <p>はじめてご利用の方はこちら</p>
-            <a href="register">新規口座開設はこちら</a>
-        </div>
+        <p class="text-sub text-center mb-0">はじめてご利用の方はこちら</p>
+        <p class="text-center mb-0"><a href="{{BASE_PATH}}/register" class="link-bold">新規口座開設はこちら</a></p>
     </div>
 </div>
+

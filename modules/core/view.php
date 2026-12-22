@@ -7,11 +7,13 @@ if (!defined('MODULES_DIR')) {
     exit('Direct access forbidden.');
 }
 
+#[\NoDiscard]
 function core_esc(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
+#[\NoDiscard]
 function core_resolve_asset_url(string $basePath, string $assetPath): string
 {
     if ($assetPath === '') {
@@ -23,6 +25,7 @@ function core_resolve_asset_url(string $basePath, string $assetPath): string
     return $basePath . '/' . $assetPath;
 }
 
+#[\NoDiscard]
 function core_get_env_text(array $env, string $key, string $default): string
 {
     if (isset($env[$key]) && is_string($env[$key]) && trim($env[$key]) !== '') {
@@ -31,10 +34,13 @@ function core_get_env_text(array $env, string $key, string $default): string
     return $default;
 }
 
-function core_render_layout(array $env, string $pageTitle, string $navHtml, string $bodyHtml, array $extraCss = [], array $extraJs = []): void
+function core_render_layout(array $env, string $pageTitle, string $navHtml, string $bodyHtml, array $extraCss = [], array $extraJs = [], string $bodyClass = ''): void
 {
     $scriptDir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? ''))), '/');
-    $basePath = ($scriptDir === '' || $scriptDir === '/') ? '' : $scriptDir;
+    $basePath = $scriptDir;
+    if ($scriptDir === '' || $scriptDir === '/') {
+        $basePath = '';
+    }
     $safeBasePath = core_esc($basePath);
     $safeTitle = core_esc($pageTitle);
     $bankName = core_esc(core_get_env_text($env, 'BANK_NAME', 'Kingyo'));
@@ -57,43 +63,44 @@ function core_render_layout(array $env, string $pageTitle, string $navHtml, stri
         $src = core_resolve_asset_url($basePath, (string)$jsPath);
         if ($src !== '') {
             $isVendor = str_ends_with($src, 'qrcode.min.js') || str_ends_with($src, 'jsQR.js');
-            $typeAttr = $isVendor ? '' : ' type="module"';
+            $typeAttr = ' type="module"';
+            if ($isVendor) {
+                $typeAttr = '';
+            }
             $extraScripts .= '    <script' . $typeAttr . ' src="' . core_esc($src) . '"></script>' . "\n";
         }
     }
 
-    $siteHeader = '';
-    if (trim($navHtml) !== '') {
-        $siteHeader = "    <header class=\"site-header\">\n"
-            . "        <div class=\"header-inner\">\n"
-            . "            <a href=\"" . core_esc($basePath . '/home') . "\" class=\"site-logo-link\"><img src=\"" . core_esc($basePath . '/assets/img/logo.svg') . "\" alt=\"" . $bankName . "\" class=\"site-logo\"></a>\n"
-            . "            <details class=\"nav-menu\">\n"
-            . "                <summary class=\"nav-toggle\">メニュー</summary>\n"
-            . "                <nav class=\"nav-dropdown\">" . $navHtml . "</nav>\n"
-            . "            </details>\n"
-            . "        </div>\n"
-            . "        <h1 class=\"page-bar\">" . $safeTitle . "</h1>\n"
-            . "    </header>\n";
+    $headerHidden = '';
+    if (trim($navHtml) === '') {
+        $headerHidden = ' hidden';
+    }
+
+    $renderedBody = $bodyHtml;
+    if (trim($navHtml) !== '' && $safeTitle !== '' && !str_contains($bodyHtml, 'class="tabs"') && !str_contains($bodyHtml, '<h1')) {
+        $renderedBody = '<div class="card text-center"><h1 class="mb-0">' . $safeTitle . '</h1></div>' . "\n" . $bodyHtml;
     }
 
     $header = strtr((string)file_get_contents(TEMPLATES_DIR . '/common/header.html'), [
-        '{{BASE_PATH}}' => $safeBasePath,
-        '{{PAGE_TITLE}}' => $safeTitle,
-        '{{BANK_NAME}}' => $bankName,
+        '{{BASE_PATH}}'     => $safeBasePath,
+        '{{PAGE_TITLE}}'    => $safeTitle,
+        '{{BANK_NAME}}'     => $bankName,
         '{{BANK_SUBTITLE}}' => $bankSubtitle,
         '{{CURRENCY_UNIT}}' => $currencyUnit,
-        '{{SITE_HEADER}}' => $siteHeader,
-        '{{EXTRA_CSS}}' => $extraLinks,
+        '{{BODY_CLASS}}'    => core_esc($bodyClass),
+        '{{HEADER_HIDDEN}}' => $headerHidden,
+        '{{NAV_LINKS}}'     => $navHtml,
+        '{{EXTRA_CSS}}'     => $extraLinks,
     ]);
     $footer = strtr((string)file_get_contents(TEMPLATES_DIR . '/common/footer.html'), [
         '{{BASE_PATH}}' => $safeBasePath,
         '{{BANK_NAME}}' => $bankName,
-        '{{EXTRA_JS}}' => $extraScripts,
+        '{{EXTRA_JS}}'  => $extraScripts,
     ]);
 
     header('Content-Type: text/html; charset=UTF-8');
     header('X-Frame-Options: DENY');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: same-origin');
-    echo $header . $bodyHtml . $footer;
+    echo $header . $renderedBody . $footer;
 }

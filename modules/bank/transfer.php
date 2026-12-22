@@ -23,8 +23,8 @@ function bank_execute_transfer(PDO $pdo, int $fromId, int $toId, int $amount, st
     $totalOut = 0;
     $idem = '';
 
-    if ($fromId <= 0 || $toId <= 0 || $amount <= 0 || $amount > 1000000000000) {
-        return '送金先口座番号と金額は1〜1兆の整数で入力してください。';
+    if ($fromId <= 1 || $toId <= 1 || $amount <= 0 || $amount > 1000000000000) {
+        return '送金先口座番号（2以上）と金額（1〜1兆）を正しく入力してください。';
     }
     if ($fromId === $toId) {
         return '自分自身の口座には送金できません。';
@@ -63,7 +63,7 @@ function bank_execute_transfer(PDO $pdo, int $fromId, int $toId, int $amount, st
         $fee = core_get_transfer_fee_yen((int)$fromAcc['role_rank']);
         $totalOut = $amount + $fee;
 
-        $sqlBal = "SELECT COALESCE(SUM(credit_amount), 0) - COALESCE(SUM(debit_amount), 0) FROM ledger_entries WHERE account_id = :id AND subject_code = '2010'";
+        $sqlBal = "SELECT CAST(COALESCE(SUM(credit_amount), 0) AS SIGNED) - CAST(COALESCE(SUM(debit_amount), 0) AS SIGNED) FROM ledger_entries WHERE account_id = :id AND subject_code = '2010'";
         $balStmt = $pdo->prepare($sqlBal);
         $balStmt->execute([':id' => $fromId]);
         if ((int)$balStmt->fetchColumn() < $totalOut) {
@@ -74,7 +74,12 @@ function bank_execute_transfer(PDO $pdo, int $fromId, int $toId, int $amount, st
             return '残高が不足しています。';
         }
 
-        $idem = ($idempotencyKey !== null && $idempotencyKey !== '') ? $idempotencyKey : bin2hex(random_bytes(24));
+        if ($idempotencyKey !== null && $idempotencyKey !== '') {
+            $idem = $idempotencyKey;
+        } else {
+            $idem = bin2hex(random_bytes(24));
+        }
+
         bank_record_transfer_entries($pdo, $fromId, $toId, $amount, $fee, $cleanMemo, $channelCode, $idem);
 
         $pdo->commit();

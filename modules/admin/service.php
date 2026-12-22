@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 if (!defined('MODULES_DIR')) {
@@ -7,35 +8,69 @@ if (!defined('MODULES_DIR')) {
 }
 
 require_once MODULES_DIR . '/admin/ledger_ops.php';
+require_once MODULES_DIR . '/admin/view_office_helper.php';
 
 #[\NoDiscard]
-function admin_handle_post(PDO $pdo, array $post, int $myRank, int $actorId): array
+function admin_handle_post(PDO $pdo, array $env, array $post, int $myRank, int $actorId): array
 {
     $action = (string)($post['action'] ?? '');
+    $isMaintenance = is_file(STORAGE_DIR . '/maintenance.lock');
 
     if ($action === 'supply') {
+        if ($isMaintenance) {
+            return ['error' => '現在緊急メンテナンス中のため、通貨発行・回収操作は停止しています。', 'notice' => ''];
+        }
         if (!core_is_president($myRank)) {
             return ['error' => '通貨供給量の変更は頭取のみ実行できます。', 'notice' => ''];
         }
         $mode = (string)($post['mode'] ?? 'add');
         $amt = (int)($post['amount'] ?? 0);
         $err = admin_execute_supply($pdo, $mode, $amt);
-        return ['error' => $err, 'notice' => ($err === '') ? '通貨供給量を変更しました。' : ''];
+        if ($err !== '') {
+            return ['error' => $err, 'notice' => ''];
+        }
+        return ['error' => '', 'notice' => '通貨供給量を変更しました。'];
     }
+
     if ($action === 'disburse') {
+        if ($isMaintenance) {
+            return ['error' => '現在緊急メンテナンス中のため、窓口配布・支給は停止しています。', 'notice' => ''];
+        }
         if ($myRank < 300) {
             return ['error' => '窓口配布・支給は主任（ランク300）以上のみ実行できます。', 'notice' => ''];
         }
         $toId = (int)($post['to_account_id'] ?? 0);
         $amt = (int)($post['amount'] ?? 0);
-        $memo = (string)($post['memo'] ?? '');
-        $unit = core_get_currency_unit(core_load_env(ROOT_DIR . '/.env'));
-        $err = admin_execute_disburse($pdo, $toId, $amt, $memo, $actorId);
-        return ['error' => $err, 'notice' => ($err === '') ? ('口座番号 ' . $toId . ' へ ' . number_format($amt) . ' ' . $unit . ' を金庫から配布しました。') : ''];
+        $rawMemo = (string)($post['memo'] ?? '');
+        $qrPayloadRaw = '';
+        if (isset($post['qr_payload']) && is_string($post['qr_payload'])) {
+            $qrPayloadRaw = $post['qr_payload'];
+        }
+
+        $qrCheck = bank_verify_and_enforce_qr_transfer(
+            $env,
+            $qrPayloadRaw,
+            $toId,
+            $amt,
+            $rawMemo,
+            '',
+            $rawMemo
+        );
+        if ($qrCheck['error'] !== '') {
+            return ['error' => $qrCheck['error'], 'notice' => ''];
+        }
+
+        $unit = core_get_currency_unit($env);
+        $err = admin_execute_disburse($pdo, $toId, $amt, $qrCheck['memo'], $actorId);
+        if ($err !== '') {
+            return ['error' => $err, 'notice' => ''];
+        }
+        return ['error' => '', 'notice' => '口座番号 ' . $toId . ' へ ' . number_format($amt) . ' ' . $unit . ' を金庫から配布しました。'];
     }
+
     if ($action === 'daily_close') {
-        if (!core_can_view_ledger($myRank) || $myRank < 300) {
-            return ['error' => '日次締めを実行する権限がありません。', 'notice' => ''];
+        if (!core_is_president($myRank)) {
+            return ['error' => '日次締めは頭取のみ実行できます。', 'notice' => ''];
         }
         $bDate = trim((string)($post['business_date'] ?? ''));
         $parts = explode('-', $bDate);
@@ -43,7 +78,10 @@ function admin_handle_post(PDO $pdo, array $post, int $myRank, int $actorId): ar
             return ['error' => '対象勘定日は有効な日付（YYYY-MM-DD）で指定してください。', 'notice' => ''];
         }
         $err = admin_execute_daily_closing($pdo, $bDate, $actorId);
-        return ['error' => $err, 'notice' => ($err === '') ? ('勘定日 ' . $bDate . ' の日次締め・検算ハッシュを確定しました。') : ''];
+        if ($err !== '') {
+            return ['error' => $err, 'notice' => ''];
+        }
+        return ['error' => '', 'notice' => '勘定日 ' . $bDate . ' の日次締め・検算ハッシュを確定しました。'];
     }
 
     $targetId = (int)($post['target_id'] ?? 0);
@@ -55,7 +93,11 @@ function admin_handle_post(PDO $pdo, array $post, int $myRank, int $actorId): ar
     $tStmt = $pdo->prepare($sqlTarget);
     $tStmt->execute([':id' => $targetId]);
     $target = $tStmt->fetch(PDO::FETCH_ASSOC);
-    if ($target === false || (int)$target['role_rank'] >= $myRank) {
+    $targetRank = 0;
+    if ($target !== false) {
+        $targetRank = (int)$target['role_rank'];
+    }
+    if ($target === false || $targetRank >= $myRank) {
         return ['error' => '自分と同等以上の階級の口座は操作できません。', 'notice' => ''];
     }
 
@@ -64,30 +106,38 @@ function admin_handle_post(PDO $pdo, array $post, int $myRank, int $actorId): ar
         if (!in_array($newStatus, ['active', 'frozen'], true)) {
             return ['error' => '指定された口座状態が不正です。', 'notice' => ''];
         }
-        if ($myRank === 100 && ((string)$target['status'] !== 'pending' || $newStatus !== 'active')) {
+        if ($myRank < 200 && ((string)$target['status'] !== 'pending' || $newStatus !== 'active')) {
             return ['error' => 'インターン権限では新規口座の承認のみ実行できます。', 'notice' => ''];
         }
         $upd = $pdo->prepare('UPDATE accounts SET status = :st, updated_at = NOW(6) WHERE id = :id');
         $upd->execute([':st' => $newStatus, ':id' => $targetId]);
-        $msg = ($myRank === 100) ? ('口座番号 ' . $targetId . ' の新規口座を承認しました。') : ('口座番号 ' . $targetId . ' の状態を更新しました。');
+        $msg = '口座番号 ' . $targetId . ' の状態を更新しました。';
+        if ($myRank < 200) {
+            $msg = '口座番号 ' . $targetId . ' の新規口座を承認しました。';
+        }
         return ['error' => '', 'notice' => $msg];
     }
-    if ($myRank === 100) {
-        return ['error' => 'インターン権限ではこの操作は実行できません。', 'notice' => ''];
-    }
+
     if ($action === 'role_rank') {
+        if ($myRank < 200) {
+            return ['error' => 'ランクを変更する権限がありません。', 'notice' => ''];
+        }
         $newRank = (int)($post['new_rank'] ?? 0);
         $defs = core_get_rank_definitions();
-        if (!isset($defs[$newRank]) || $newRank >= $myRank) {
+        if (!isset($defs[$newRank]) || !admin_can_assign_rank($myRank, $targetRank, $newRank)) {
             return ['error' => '指定された役職・ランクは付与できません。', 'notice' => ''];
         }
         $upd = $pdo->prepare('UPDATE accounts SET role_rank = :rk, updated_at = NOW(6) WHERE id = :id');
         $upd->execute([':rk' => $newRank, ':id' => $targetId]);
         return ['error' => '', 'notice' => '口座番号 ' . $targetId . ' を「' . core_get_rank_label($newRank) . '」へ変更しました。'];
     }
+
     if ($action === 'temp_password') {
-        if ($myRank < 200) {
+        if ($myRank < 300) {
             return ['error' => '仮パスワードを発行する権限がありません。', 'notice' => ''];
+        }
+        if ((string)$target['status'] !== 'active') {
+            return ['error' => '有効（active）な口座以外には仮パスワードを発行できません。', 'notice' => ''];
         }
         $tempPass = bin2hex(random_bytes(4));
         $upd = $pdo->prepare('UPDATE accounts SET auth_hash = :hash, must_change_password = 1, updated_at = NOW(6) WHERE id = :id');

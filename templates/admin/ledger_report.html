@@ -1,16 +1,17 @@
+<!-- ================= [BLOCK: LEDGER_MAIN] ここからコピー ================= -->
 {{ERROR_BLOCK}}
 {{NOTICE_BLOCK}}
 {{FINANCIAL_STATEMENTS}}
 <div class="card">
     <h2>合計残高試算表（B/S・P/L 勘定科目別集計）</h2>
-    <div class="table-scroll">
-        <table class="ledger-table" aria-label="合計残高試算表">
+    <div class="table-wrap mb-0">
+        <table aria-label="合計残高試算表" class="mb-0">
             <thead>
                 <tr>
                     <th scope="col">勘定科目</th>
-                    <th scope="col" class="num">借方累計</th>
-                    <th scope="col" class="num">貸方累計</th>
-                    <th scope="col" class="num">現在残高</th>
+                    <th scope="col" class="text-right">借方累計</th>
+                    <th scope="col" class="text-right">貸方累計</th>
+                    <th scope="col" class="text-right">現在残高</th>
                 </tr>
             </thead>
             <tbody>
@@ -18,10 +19,10 @@
             </tbody>
             <tfoot>
                 <tr>
-                    <th scope="row">合計（貸借一致検算）</th>
-                    <th class="num">{{TOT_DEBIT}} {{CURRENCY_UNIT}}</th>
-                    <th class="num">{{TOT_CREDIT}} {{CURRENCY_UNIT}}</th>
-                    <th class="num">一致</th>
+                    <td class="bg-gray"><strong>合計（貸借一致検算）</strong></td>
+                    <td class="text-right bg-gray"><strong>{{TOT_DEBIT}} {{CURRENCY_UNIT}}</strong></td>
+                    <td class="text-right bg-gray"><strong>{{TOT_CREDIT}} {{CURRENCY_UNIT}}</strong></td>
+                    <td class="text-right bg-gray"><strong>一致</strong></td>
                 </tr>
             </tfoot>
         </table>
@@ -30,12 +31,12 @@
 <div class="card">
     <h2>日次締め検算・改ざん検知ハッシュ連鎖</h2>
     {{CLOSE_FORM}}
-    <div class="table-scroll">
-        <table class="ledger-table" aria-label="日次締め検算・改ざん検知ハッシュ連鎖">
+    <div class="table-wrap mb-0">
+        <table aria-label="日次締め検算・改ざん検知ハッシュ連鎖" class="mb-0">
             <thead>
                 <tr>
                     <th scope="col">勘定日</th>
-                    <th scope="col" class="num">総預金残高</th>
+                    <th scope="col" class="text-right">総預金残高</th>
                     <th scope="col">確定ハッシュ（SHA-256）</th>
                 </tr>
             </thead>
@@ -46,3 +47,150 @@
     </div>
 </div>
 {{ENTRIES_CARD}}
+<!-- ================= [BLOCK: LEDGER_MAIN] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: FINANCIAL_STATEMENTS] ここからコピー ================= -->
+<div class="grid-4">
+    <div class="card mb-0">
+        <p class="text-sub">総資産額（Total Assets）</p>
+        <p class="text-bold mb-0">{{KPI_TOTAL_ASSETS}}</p>
+    </div>
+    <div class="card mb-0">
+        <p class="text-sub">顧客預金残高（普通預金）</p>
+        <p class="text-bold mb-0">{{KPI_CUSTOMER_DEPOSITS}}</p>
+    </div>
+    <div class="card mb-0">
+        <p class="text-sub">当期純利益（Net Income）</p>
+        <p class="text-bold {{KPI_NET_INCOME_CLS}} mb-0">{{KPI_NET_INCOME}}</p>
+    </div>
+    <div class="card mb-0">
+        <p class="text-sub">自己資本比率（Capital Ratio）</p>
+        <p class="text-bold mb-0">{{KPI_EQUITY_RATIO}}</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>貸借対照表（バランスシート / B/S）</h2>
+    <div class="grid-2 mb-0">
+        <div class="table-wrap mb-0">
+            <table aria-label="貸借対照表（資産の部）" class="mb-0">
+                <thead>
+                    <tr><th colspan="2" scope="colgroup">資産の部（借方）</th></tr>
+                </thead>
+                <tbody>
+                    {{BS_ASSET_ROWS}}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="bg-gray"><strong>資産の部 合計</strong></td>
+                        <td class="text-right bg-gray"><strong>{{BS_TOTAL_ASSETS}}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="table-wrap mb-0">
+            <table aria-label="貸借対照表（負債・純資産の部）" class="mb-0">
+                <thead>
+                    <tr><th colspan="2" scope="colgroup">負債の部（貸方）</th></tr>
+                </thead>
+                <tbody>
+                    {{BS_LIAB_ROWS}}
+                    <tr>
+                        <td class="bg-gray"><strong>負債の部 合計</strong></td>
+                        <td class="text-right bg-gray"><strong>{{BS_TOTAL_LIAB}}</strong></td>
+                    </tr>
+                    <tr><th colspan="2" scope="colgroup">純資産の部（貸方）</th></tr>
+                    {{BS_EQUITY_ROWS}}
+                    <tr>
+                        <td class="bg-gray"><strong>純資産の部 合計</strong></td>
+                        <td class="text-right bg-gray"><strong>{{BS_TOTAL_EQUITY}}</strong></td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="bg-gray"><strong>負債・純資産 合計</strong></td>
+                        <td class="text-right bg-gray"><strong>{{BS_TOTAL_LIAB_EQ}}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>損益計算書（プロフィット＆ロス / P/L）</h2>
+    <div class="grid-2 mb-0">
+        <div class="table-wrap mb-0">
+            <table aria-label="損益計算書（経常収益の部）" class="mb-0">
+                <thead>
+                    <tr><th colspan="2" scope="colgroup">経常収益の部</th></tr>
+                </thead>
+                <tbody>
+                    {{PL_REV_ROWS}}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="bg-gray"><strong>経常収益 合計</strong></td>
+                        <td class="text-right bg-gray"><strong>{{PL_TOTAL_REV}}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="table-wrap mb-0">
+            <table aria-label="損益計算書（経常費用の部）" class="mb-0">
+                <thead>
+                    <tr><th colspan="2" scope="colgroup">経常費用の部</th></tr>
+                </thead>
+                <tbody>
+                    {{PL_EXP_ROWS}}
+                    <tr>
+                        <td class="bg-gray"><strong>経常費用 合計</strong></td>
+                        <td class="text-right bg-gray"><strong>{{PL_TOTAL_EXP}}</strong></td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="bg-gray"><strong>当期純利益（経常収益 − 経常費用）</strong></td>
+                        <td class="text-right bg-gray {{PL_NET_INCOME_CLS}}"><strong>{{PL_NET_INCOME}}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+<!-- ================= [BLOCK: FINANCIAL_STATEMENTS] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: DAILY_CLOSE_FORM] ここからコピー ================= -->
+<form method="post" action="{{BASE_PATH}}/ledger" data-confirm="指定した勘定日の日次締め・検算ハッシュ確定を実行しますか？（確定後は取り消せません）">
+    <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+    <input type="hidden" name="action" value="daily_close">
+    <label for="business_date">勘定日（YYYY-MM-DD）</label>
+    <div class="inline-row">
+        <input type="date" id="business_date" name="business_date" value="{{TODAY}}" max="{{TODAY}}" required class="mb-0">
+        <button type="submit" class="btn-sm btn-primary">日次締め・検算ハッシュ確定を実行</button>
+    </div>
+</form>
+<!-- ================= [BLOCK: DAILY_CLOSE_FORM] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: LEDGER_ENTRIES_CARD] ここからコピー ================= -->
+<div class="card mb-0">
+    <h2>総勘定元帳（仕訳明細）</h2>
+    <div class="table-wrap">
+        <table aria-label="総勘定元帳（仕訳明細）" class="mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">勘定日 / 区分</th>
+                    <th scope="col">勘定科目</th>
+                    <th scope="col">口座番号</th>
+                    <th scope="col" class="text-right">借方</th>
+                    <th scope="col" class="text-right">貸方</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{ENTRY_ROWS}}
+            </tbody>
+        </table>
+    </div>
+    {{ENTRY_PAGER}}
+</div>
+<!-- ================= [BLOCK: LEDGER_ENTRIES_CARD] ここまでコピー ================= -->

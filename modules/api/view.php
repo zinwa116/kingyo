@@ -34,8 +34,8 @@ function api_render_mgmt(PDO $pdo, array $env, string $issuedKey, string $error,
     $issuedHtml = '';
     if ($issuedKey !== '') {
         $issuedHtml = '<div class="notice">'
-            . '<div>新しいAPIキーを発行しました（※安全のため一度しか表示されません）</div>'
-            . '<div class="row mt-1">'
+            . '<p>新しいAPIキーを発行しました（※安全のため一度しか表示されません）</p>'
+            . '<div class="row mb-0">'
             . '<code id="issued-api-key-val">' . api_esc($issuedKey) . '</code>'
             . '<button type="button" id="btn-copy-api-key" class="btn-sm">キーをコピー</button>'
             . '</div>'
@@ -53,18 +53,20 @@ function api_render_mgmt(PDO $pdo, array $env, string $issuedKey, string $error,
     }
 
     if ($isStopped) {
-        $stopClass = 'text-danger font-bold';
+        $stopClass = 'err';
         $stopStatus = '緊急メンテナンス中（全業務停止）';
         $stopAction = 'emergency_resume';
         $stopBtnClass = '';
         $stopBtnLabel = '緊急メンテナンスを解除する';
     } else {
-        $stopClass = 'text-accent font-bold';
+        $stopClass = 'ok';
         $stopStatus = '通常営業中（全業務受付可）';
         $stopAction = 'emergency_stop';
         $stopBtnClass = 'btn-danger';
         $stopBtnLabel = '銀行を緊急メンテナンスにする';
     }
+
+    $rawMgmtTpl = api_load_tpl('/api/mgmt.html');
 
     header('Cache-Control: no-store, no-cache, must-revalidate');
     $bodyVars = [
@@ -81,16 +83,16 @@ function api_render_mgmt(PDO $pdo, array $env, string $issuedKey, string $error,
         '{{PERF_AVG}}'       => (string)$perf['avg_ms'],
         '{{PERF_MAX}}'       => (string)$perf['max_ms'],
         '{{CSRF_TOKEN}}'     => $csrf,
-        '{{KEY_ROWS}}'       => api_build_rows_html($keys, $csrf, $basePath),
+        '{{KEY_ROWS}}'       => api_build_rows_html($rawMgmtTpl, $keys, $csrf, $basePath),
     ];
-    $body = strtr(api_load_tpl('/api/mgmt.html'), $bodyVars);
+    $body = strtr(api_extract_block($rawMgmtTpl, 'MGMT_MAIN'), $bodyVars);
 
     core_render_layout(
         $env,
         '外部連携・API管理',
         core_build_nav($roleRank),
         $body,
-        ['assets/api/api.css?v=1'],
-        ['assets/api/api.js?v=1']
+        [],
+        ['assets/api/api.js']
     );
 }

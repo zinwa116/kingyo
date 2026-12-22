@@ -8,6 +8,43 @@ if (!defined('MODULES_DIR')) {
 }
 
 #[\NoDiscard]
+function system_esc(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+}
+
+#[\NoDiscard]
+function system_load_tpl(string $relPath): string
+{
+    $fullPath = TEMPLATES_DIR . $relPath;
+    if (!is_file($fullPath)) {
+        throw new RuntimeException('Template not found: ' . $relPath);
+    }
+    $content = file_get_contents($fullPath);
+    if ($content === false) {
+        throw new RuntimeException('Template not found: ' . $relPath);
+    }
+    return $content;
+}
+
+#[\NoDiscard]
+function system_extract_block(string $template, string $blockName): string
+{
+    $startMarker = '<!-- ================= [BLOCK: ' . $blockName . '] ここからコピー ================= -->';
+    $endMarker = '<!-- ================= [BLOCK: ' . $blockName . '] ここまでコピー ================= -->';
+    $startPos = strpos($template, $startMarker);
+    if ($startPos === false) {
+        return '';
+    }
+    $contentStart = $startPos + strlen($startMarker);
+    $endPos = strpos($template, $endMarker, $contentStart);
+    if ($endPos === false) {
+        return '';
+    }
+    return trim(substr($template, $contentStart, $endPos - $contentStart));
+}
+
+#[\NoDiscard]
 function system_role_zone_label(int $rv): string
 {
     if ($rv < 0) {
@@ -26,25 +63,26 @@ function system_role_zone_label(int $rv): string
 }
 
 #[\NoDiscard]
-function system_build_rank_rows_html(string $csrfEsc, string $currencyUnit): string
+function system_build_rank_rows_html(string $rawControlTpl, string $csrfEsc, string $currencyUnit): string
 {
-    $rowTpl = (string)file_get_contents(TEMPLATES_DIR . '/system/rank_row.html');
+    $rowTpl = system_extract_block($rawControlTpl, 'RANK_ROW');
+    $delFormTpl = system_extract_block($rawControlTpl, 'RANK_DELETE_FORM');
     $protected = system_rank_protected_keys();
     $html = '';
 
     foreach (core_get_rank_definitions(true) as $rankKey => $def) {
         $rv = (int)$rankKey;
-        $labelEsc = htmlspecialchars((string)$def['label'], ENT_QUOTES, 'UTF-8');
+        $labelEsc = system_esc((string)$def['label']);
 
         if (in_array($rv, $protected, true)) {
-            $delBtn = '<span class="text-muted text-sm">基本枠</span>';
+            $delBtn = '<span class="text-sub">基本枠</span>';
         } else {
-            $delBtn = '<form method="post" class="inline-form" data-confirm="肩書「' . $labelEsc . '（' . $rv . '）」を削除しますか？">'
-                . '<input type="hidden" name="csrf_token" value="' . $csrfEsc . '">'
-                . '<input type="hidden" name="action" value="rank_delete">'
-                . '<input type="hidden" name="rank_value" value="' . $rv . '">'
-                . '<button type="submit" class="btn-danger btn-sm">削除</button>'
-                . '</form>';
+            $delVars = [
+                '{{CSRF_TOKEN}}' => $csrfEsc,
+                '{{RANK_VALUE}}' => (string)$rv,
+                '{{LABEL}}'      => $labelEsc,
+            ];
+            $delBtn = strtr($delFormTpl, $delVars);
         }
 
         $showChecked = '';
@@ -56,13 +94,13 @@ function system_build_rank_rows_html(string $csrfEsc, string $currencyUnit): str
             '{{CSRF_TOKEN}}'    => $csrfEsc,
             '{{RANK_VALUE}}'    => (string)$rv,
             '{{ZONE_LABEL}}'    => system_role_zone_label($rv),
-            '{{BADGE_CLASS}}'   => htmlspecialchars(core_get_rank_badge_class($rv), ENT_QUOTES, 'UTF-8'),
+            '{{BADGE_CLASS}}'   => system_esc(core_get_rank_badge_class($rv)),
             '{{LABEL}}'         => $labelEsc,
             '{{FEE}}'           => (string)(int)$def['fee'],
-            '{{CURRENCY_UNIT}}' => htmlspecialchars($currencyUnit, ENT_QUOTES, 'UTF-8'),
+            '{{CURRENCY_UNIT}}' => system_esc($currencyUnit),
             '{{SHOW_CHECKED}}'  => $showChecked,
-            '{{BG_COLOR}}'      => htmlspecialchars((string)$def['bg_color'], ENT_QUOTES, 'UTF-8'),
-            '{{TEXT_COLOR}}'    => htmlspecialchars((string)$def['text_color'], ENT_QUOTES, 'UTF-8'),
+            '{{BG_COLOR}}'      => system_esc((string)$def['bg_color']),
+            '{{TEXT_COLOR}}'    => system_esc((string)$def['text_color']),
             '{{DELETE_CELL}}'   => $delBtn,
         ];
         $html .= strtr($rowTpl, $rowVars);

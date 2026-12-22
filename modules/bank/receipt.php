@@ -41,6 +41,7 @@ SQL;
         return '';
     }
 
+    $homeTpl = bank_load_tpl('/bank/home.html');
     $cpId = (int)$row['counterparty_id'];
     $cpName = '中央発券勘定';
     if ($cpId !== 0) {
@@ -50,7 +51,9 @@ SQL;
     $memo = (string)($row['memo'] ?? '');
     $memoRow = '';
     if ($memo !== '') {
-        $memoRow = '<div class="receipt-row"><dt>メモ</dt><dd>' . bank_esc($memo) . '</dd></div>';
+        $memoRow = strtr(bank_extract_block($homeTpl, 'RECEIPT_MEMO_ROW'), [
+            '{{MEMO}}' => bank_esc($memo),
+        ]);
     }
 
     $honorific = ' 様';
@@ -69,5 +72,5 @@ SQL;
         '{{AMOUNT}}'        => bank_esc(number_format((int)$row['debit_amount'])),
         '{{CURRENCY_UNIT}}' => bank_esc($currencyUnit),
     ];
-    return strtr(bank_load_tpl('/bank/receipt_card.html'), $vars);
+    return strtr(bank_extract_block($homeTpl, 'RECEIPT_CARD'), $vars);
 }

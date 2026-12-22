@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 if (!defined('MODULES_DIR')) {
@@ -12,7 +13,10 @@ require_once MODULES_DIR . '/core/ranks.php';
 function core_build_nav(int $roleRank): string
 {
     $scriptDir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? ''))), '/');
-    $basePath = ($scriptDir === '' || $scriptDir === '/') ? '' : $scriptDir;
+    $basePath = $scriptDir;
+    if ($scriptDir === '' || $scriptDir === '/') {
+        $basePath = '';
+    }
     $rawPath = '';
     $cleanPath = '';
     $current = '';
@@ -27,7 +31,7 @@ function core_build_nav(int $roleRank): string
         'lookup-recipient' => 'lookup_recipient',
     ];
 
-    if (is_string($_GET['p'] ?? null) && $_GET['p'] !== '') {
+    if (isset($_GET['p']) && is_string($_GET['p']) && $_GET['p'] !== '') {
         $cleanPath = trim($_GET['p'], '/');
     } else {
         $rawPath = (string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
@@ -36,7 +40,14 @@ function core_build_nav(int $roleRank): string
         }
         $cleanPath = trim($rawPath, '/');
     }
-    $current = ($cleanPath === '' || $cleanPath === 'index.php') ? 'home' : ($slashMap[$cleanPath] ?? $cleanPath);
+
+    if ($cleanPath === '' || $cleanPath === 'index.php') {
+        $current = 'home';
+    } elseif (isset($slashMap[$cleanPath])) {
+        $current = $slashMap[$cleanPath];
+    } else {
+        $current = $cleanPath;
+    }
 
     $items['home'] = 'マイページ';
     if (core_can_access_office($roleRank)) {

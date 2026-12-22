@@ -1,4 +1,4 @@
-import { sanitizeText } from './qr_my_payload.js?v=1';
+import { sanitizeText } from './qr_my_payload.js';
 
 const currencyUnit = () => document.body?.dataset?.currency || '円';
 
@@ -60,15 +60,12 @@ export const printQrSheet = (state, rawCatchcopy) => {
     const latestCatchcopy = sanitizeText(rawCatchcopy, 40);
     updatePrintElements(state, latestCatchcopy);
 
-    const printSheet = document.getElementById('qr-print-sheet');
     const printQrBox = document.getElementById('print-qr-box');
-
-    printSheet?.removeAttribute('hidden');
     renderQrToElement(printQrBox, state.qrText, 360);
 
-    setTimeout(() => {
-        window.print();
-        printSheet?.setAttribute('hidden', '');
-    }, 60);
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            window.print();
+        });
+    });
 };
-

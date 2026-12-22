@@ -1,4 +1,4 @@
-import { resetPaymentLocks } from './payment_lock.js?v=1';
+import { resetPaymentLocks } from './payment_lock.js';
 
 const toInput = document.getElementById('to_account_id');
 const amountInput = document.getElementById('amount');
@@ -22,8 +22,7 @@ const resolveBasePath = () => {
 const setPreview = (text = '', state = '') => {
     if (!preview) return;
     preview.textContent = text;
-    preview.className = state ? `recipient-preview ${state}` : 'recipient-preview';
-    toInput?.classList.toggle('mb-0', text !== '');
+    preview.className = state ? `input-hint ${state}` : 'input-hint';
 };
 
 const abortInFlight = () => {
@@ -41,6 +40,11 @@ const lookupRecipient = async (idStr) => {
         setPreview();
         return;
     }
+    if (trimmed === '1') {
+        reqSeq += 1;
+        setPreview('中央発券金庫（口座番号 1）へは送金できません。', 'err');
+        return;
+    }
 
     const currentSeq = ++reqSeq;
     const controller = new AbortController();
@@ -55,7 +59,8 @@ const lookupRecipient = async (idStr) => {
         activeController = null;
 
         if (res.ok && data?.ok) {
-            setPreview(`受取人：${data.nickname} 様`, 'ok');
+            const suffix = typeof data.honorific === 'string' ? data.honorific : ' 様';
+            setPreview(`受取人：${data.nickname}${suffix}`, 'ok');
         } else if (res.status === 401 || res.status === 403) {
             setPreview('ログイン状態を確認してください。', 'err');
         } else {

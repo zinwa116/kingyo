@@ -8,6 +8,21 @@ if (!defined('MODULES_DIR')) {
 }
 
 #[\NoDiscard]
+function admin_can_assign_rank(int $myRank, int $targetCurrentRank, int $nextRank): bool
+{
+    if ($myRank < 200 || $targetCurrentRank >= $myRank || $nextRank >= $myRank) {
+        return false;
+    }
+    if ($myRank < 300) {
+        if ($targetCurrentRank < 0 || $targetCurrentRank >= 100) {
+            return false;
+        }
+        return $nextRank >= 0 && $nextRank <= 30;
+    }
+    return true;
+}
+
+#[\NoDiscard]
 function admin_fetch_accounts(PDO $pdo, string $search): array
 {
     $baseSql = <<<SQL
@@ -48,7 +63,7 @@ function admin_build_rank_options(int $currentRank, int $myRank): string
 
     foreach ($defs as $rankKey => $def) {
         $rk = (int)$rankKey;
-        if ($rk < $myRank) {
+        if (admin_can_assign_rank($myRank, $currentRank, $rk)) {
             $selectedAttr = '';
             if ($rk === $currentRank) {
                 $selectedAttr = ' selected';
@@ -60,16 +75,16 @@ function admin_build_rank_options(int $currentRank, int $myRank): string
 }
 
 #[\NoDiscard]
-function admin_build_rows_html(array $accounts, int $myRank, string $csrf, string $basePath, string $currencyUnit = '円'): string
+function admin_build_rows_html(string $rawOfficeTpl, array $accounts, int $myRank, string $csrf, string $basePath, string $currencyUnit = '円'): string
 {
     if (count($accounts) === 0) {
-        return '<tr><td colspan="6" class="table-empty">該当する口座がありません。</td></tr>';
+        return '<tr><td colspan="6" class="text-center text-sub">該当する口座がありません。</td></tr>';
     }
 
-    $rowTpl = admin_load_tpl('/admin/account_row.html');
-    $btnTpl = admin_load_tpl('/admin/status_action.html');
+    $rowTpl = admin_extract_block($rawOfficeTpl, 'ACCOUNT_ROW');
+    $btnTpl = admin_extract_block($rawOfficeTpl, 'STATUS_ACTION');
     $isPres = core_is_president($myRank);
-    $isIntern = ($myRank === 100);
+    $isIntern = ($myRank >= 100 && $myRank < 200);
     $unitEsc = admin_esc($currencyUnit);
     $rowsHtml = '';
 
@@ -81,7 +96,7 @@ function admin_build_rows_html(array $accounts, int $myRank, string $csrf, strin
 
         $nickCell = $nickEsc;
         if ($isPres) {
-            $nickCell = $nickEsc . '<br><small class="text-muted">ID: ' . admin_esc((string)($acc['login_id'] ?? '')) . '</small>';
+            $nickCell = $nickEsc . '<br><span class="text-sub">ID: ' . admin_esc((string)($acc['login_id'] ?? '')) . '</span>';
         }
 
         $roleCell = admin_esc(core_get_rank_label($rk));
@@ -103,60 +118,73 @@ function admin_build_rows_html(array $accounts, int $myRank, string $csrf, strin
         $actionHtml = '';
         if ($id > 1 && $rk < $myRank) {
             if ($isIntern && $st === 'pending') {
-                $actionHtml = '<form method="post" action="' . $basePath . '/office" class="inline-form" data-confirm="口座番号 ' . $id . '（' . $targetLabel . '）の新規口座を承認しますか？">'
+                $actionHtml = '<form method="post" action="' . $basePath . '/office" class="inline-row mb-0" data-confirm="口座番号 ' . $id . '（' . $targetLabel . '）の新規口座を承認しますか？">'
                     . '<input type="hidden" name="csrf_token" value="' . $csrf . '">'
                     . '<input type="hidden" name="action" value="status">'
                     . '<input type="hidden" name="target_id" value="' . $id . '">'
                     . '<input type="hidden" name="new_status" value="active">'
-                    . '<button type="submit" class="btn-accent" aria-label="口座番号 ' . $id . '（' . $targetLabel . '）を承認する">承認する</button>'
+                    . '<button type="submit" class="btn-sm btn-ok" aria-label="口座番号 ' . $id . '（' . $targetLabel . '）を承認する">承認する</button>'
                     . '</form>';
             } elseif ($myRank >= 200) {
-                $roleCell = '<form method="post" action="' . $basePath . '/office" class="inline-form">'
-                    . '<input type="hidden" name="csrf_token" value="' . $csrf . '">'
-                    . '<input type="hidden" name="action" value="role_rank">'
-                    . '<input type="hidden" name="target_id" value="' . $id . '">'
-                    . '<select name="new_rank">' . admin_build_rank_options($rk, $myRank) . '</select>'
-                    . '<button type="submit">変更</button>'
-                    . '</form>';
+                $optionsHtml = admin_build_rank_options($rk, $myRank);
+                if ($optionsHtml !== '') {
+                    $roleCell = '<form method="post" action="' . $basePath . '/office" class="inline-row mb-0">'
+                        . '<input type="hidden" name="csrf_token" value="' . $csrf . '">'
+                        . '<input type="hidden" name="action" value="role_rank">'
+                        . '<input type="hidden" name="target_id" value="' . $id . '">'
+                        . '<select name="new_rank" class="mb-0">' . $optionsHtml . '</select>'
+                        . '<button type="submit" class="btn-sm">変更</button>'
+                        . '</form>';
+                }
 
                 if ($st === 'pending') {
-                    $btnClass = 'btn-accent';
+                    $btnClass = 'btn-sm btn-ok';
                     $btnLabel = '承認する';
                     $newStatus = 'active';
                 } elseif ($st === 'active') {
-                    $btnClass = 'btn-danger';
+                    $btnClass = 'btn-sm btn-danger';
                     $btnLabel = '凍結する';
                     $newStatus = 'frozen';
                 } else {
-                    $btnClass = 'btn-sub';
+                    $btnClass = 'btn-sm btn-primary';
                     $btnLabel = '凍結解除';
                     $newStatus = 'active';
                 }
 
-                $btnVars = [
-                    '{{BASE_PATH}}'   => $basePath,
-                    '{{CSRF_TOKEN}}'  => $csrf,
-                    '{{TARGET_ID}}'   => (string)$id,
-                    '{{TARGET_NAME}}' => $targetLabel,
-                    '{{NEW_STATUS}}'  => $newStatus,
-                    '{{BTN_CLASS}}'   => $btnClass,
-                    '{{BTN_LABEL}}'   => $btnLabel,
-                ];
-                $actionHtml = strtr($btnTpl, $btnVars);
+                if ($isPres) {
+                    $btnVars = [
+                        '{{BASE_PATH}}'   => $basePath,
+                        '{{CSRF_TOKEN}}'  => $csrf,
+                        '{{TARGET_ID}}'   => (string)$id,
+                        '{{TARGET_NAME}}' => $targetLabel,
+                        '{{NEW_STATUS}}'  => $newStatus,
+                        '{{BTN_CLASS}}'   => $btnClass,
+                        '{{BTN_LABEL}}'   => $btnLabel,
+                    ];
+                    $actionHtml = strtr($btnTpl, $btnVars);
+                } else {
+                    $actionHtml = '<form method="post" action="' . $basePath . '/office" class="inline-row mb-0" data-confirm="口座番号 ' . $id . '（' . $targetLabel . '）を「' . $btnLabel . '」にしますか？">'
+                        . '<input type="hidden" name="csrf_token" value="' . $csrf . '">'
+                        . '<input type="hidden" name="action" value="status">'
+                        . '<input type="hidden" name="target_id" value="' . $id . '">'
+                        . '<input type="hidden" name="new_status" value="' . $newStatus . '">'
+                        . '<button type="submit" class="' . $btnClass . '" aria-label="口座番号 ' . $id . '（' . $targetLabel . '）を' . $btnLabel . '">' . $btnLabel . '</button>'
+                        . '</form>';
+                }
             }
         }
 
         if ($id === 1) {
-            $statusClass = 'text-muted font-bold';
+            $statusClass = 'badge';
             $statusLabel = '金庫専用';
         } elseif ($st === 'active') {
-            $statusClass = 'text-accent font-bold';
+            $statusClass = 'badge ok';
             $statusLabel = '有効';
         } elseif ($st === 'pending') {
-            $statusClass = 'text-muted font-bold';
+            $statusClass = 'badge';
             $statusLabel = '承認待ち';
         } else {
-            $statusClass = 'text-danger font-bold';
+            $statusClass = 'badge err';
             $statusLabel = '凍結中';
         }
 

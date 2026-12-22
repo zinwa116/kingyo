@@ -38,14 +38,31 @@ function api_load_tpl(string $relPath): string
 }
 
 #[\NoDiscard]
-function api_build_rows_html(array $keys, string $csrf, string $basePath): string
+function api_extract_block(string $template, string $blockName): string
+{
+    $startMarker = '<!-- ================= [BLOCK: ' . $blockName . '] ここからコピー ================= -->';
+    $endMarker = '<!-- ================= [BLOCK: ' . $blockName . '] ここまでコピー ================= -->';
+    $startPos = strpos($template, $startMarker);
+    if ($startPos === false) {
+        return '';
+    }
+    $contentStart = $startPos + strlen($startMarker);
+    $endPos = strpos($template, $endMarker, $contentStart);
+    if ($endPos === false) {
+        return '';
+    }
+    return trim(substr($template, $contentStart, $endPos - $contentStart));
+}
+
+#[\NoDiscard]
+function api_build_rows_html(string $rawMgmtTpl, array $keys, string $csrf, string $basePath): string
 {
     if (count($keys) === 0) {
-        return '<tr><td colspan="6" class="table-empty">発行済みのAPIキーはありません。</td></tr>';
+        return '<tr><td colspan="6" class="text-center text-sub">発行済みのAPIキーはありません。</td></tr>';
     }
 
-    $rowTpl = api_load_tpl('/api/key_row.html');
-    $btnTpl = api_load_tpl('/api/revoke_action.html');
+    $rowTpl = api_extract_block($rawMgmtTpl, 'KEY_ROW');
+    $btnTpl = api_extract_block($rawMgmtTpl, 'REVOKE_ACTION');
     $rowsHtml = '';
 
     foreach ($keys as $key) {
@@ -53,7 +70,7 @@ function api_build_rows_html(array $keys, string $csrf, string $basePath): strin
         $isActive = ($key['status'] === 'active');
 
         if ($isActive) {
-            $statusLabel = '有効';
+            $statusBadge = '<span class="badge ok">有効</span>';
             $btnVars = [
                 '{{BASE_PATH}}'  => $basePath,
                 '{{CSRF_TOKEN}}' => $csrf,
@@ -61,7 +78,7 @@ function api_build_rows_html(array $keys, string $csrf, string $basePath): strin
             ];
             $actionHtml = strtr($btnTpl, $btnVars);
         } else {
-            $statusLabel = '停止';
+            $statusBadge = '<span class="badge err">停止</span>';
             $actionHtml = '-';
         }
 
@@ -69,7 +86,7 @@ function api_build_rows_html(array $keys, string $csrf, string $basePath): strin
             '{{ID}}'           => $keyId,
             '{{SERVICE_NAME}}' => api_esc((string)$key['service_name']),
             '{{KEY_PREFIX}}'   => api_esc((string)$key['key_prefix']),
-            '{{STATUS}}'       => $statusLabel,
+            '{{STATUS}}'       => $statusBadge,
             '{{CREATED_AT}}'   => api_esc(substr((string)$key['created_at'], 0, 16)),
             '{{ACTION_HTML}}'  => $actionHtml,
         ];

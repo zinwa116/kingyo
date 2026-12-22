@@ -24,7 +24,6 @@ function admin_execute_supply(PDO $pdo, string $mode, int $amount): string
     if ($mode === 'add' && !core_is_central_bank($env)) {
         return '中央銀行加盟中（銀行コード ' . $bankCode . '）のため、通貨の新規追加発行はできません。';
     }
-    $bDate = bank_resolve_business_date($pdo);
 
     try {
         $pdo->beginTransaction();
@@ -37,7 +36,9 @@ function admin_execute_supply(PDO $pdo, string $mode, int $amount): string
             return '発券勘定または中央発券金庫が見つかりません。';
         }
 
-        $sqlBal = "SELECT COALESCE(SUM(credit_amount), 0) - COALESCE(SUM(debit_amount), 0) FROM ledger_entries WHERE account_id = 1 AND subject_code = '2010'";
+        $bDate = bank_resolve_business_date($pdo);
+
+        $sqlBal = "SELECT CAST(COALESCE(SUM(credit_amount), 0) AS SIGNED) - CAST(COALESCE(SUM(debit_amount), 0) AS SIGNED) FROM ledger_entries WHERE account_id = 1 AND subject_code = '2010'";
         $balStmt = $pdo->prepare($sqlBal);
         $balStmt->execute();
         if ($mode === 'sub' && (int)$balStmt->fetchColumn() < $amount) {
@@ -47,7 +48,10 @@ function admin_execute_supply(PDO $pdo, string $mode, int $amount): string
 
         $hex = bin2hex(random_bytes(16));
         $uuid = substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-4' . substr($hex, 13, 3) . '-a' . substr($hex, 17, 3) . '-' . substr($hex, 20, 12);
-        $memoText = ($mode === 'sub') ? '通貨回収減額' : '通貨追加発行';
+        $memoText = '通貨追加発行';
+        if ($mode === 'sub') {
+            $memoText = '通貨回収減額';
+        }
 
         $sqlGrp = <<<SQL
 INSERT INTO tx_groups (tx_uuid, idempotency_key, reversal_of_tx_group_id, business_date, tx_type, channel_code, memo, created_at)
@@ -69,7 +73,7 @@ INSERT INTO ledger_entries (tx_group_id, subject_code, account_id, counterparty_
 VALUES (:g, :s, :a, :cp, :bc, :cu, :or, :rt, :db, :cr, NOW(6))
 SQL;
         $ins = $pdo->prepare($sqlIns);
-        $orig = number_format($amount, 4, '.', '');
+        $orig = sprintf('%d.0000', $amount);
 
         if ($mode === 'sub') {
             $debitSubject = '2010';

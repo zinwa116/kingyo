@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 if (!defined('MODULES_DIR') || !isset($page)) {
@@ -10,6 +11,7 @@ require_once MODULES_DIR . '/core/env.php';
 require_once MODULES_DIR . '/core/db.php';
 require_once MODULES_DIR . '/core/ranks.php';
 require_once MODULES_DIR . '/bank/schema.php';
+require_once MODULES_DIR . '/bank/qr_sign.php';
 require_once MODULES_DIR . '/admin/service.php';
 require_once MODULES_DIR . '/admin/view.php';
 
@@ -18,13 +20,19 @@ $pdo = core_connect_db($env);
 bank_ensure_schema($pdo);
 
 $scriptDir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? ''))), '/');
-$basePath = ($scriptDir === '' || $scriptDir === '/') ? '' : $scriptDir;
+$basePath = $scriptDir;
+if ($scriptDir === '' || $scriptDir === '/') {
+    $basePath = '';
+}
 
 $accountId = (int)($_SESSION['account_id'] ?? 0);
 $sqlMe = 'SELECT id, role_rank, status, must_change_password FROM accounts WHERE id = :id LIMIT 1';
 $meStmt = $pdo->prepare($sqlMe);
 $meStmt->execute([':id' => $accountId]);
-$me = $accountId > 0 ? $meStmt->fetch(PDO::FETCH_ASSOC) : false;
+$me = false;
+if ($accountId > 0) {
+    $me = $meStmt->fetch(PDO::FETCH_ASSOC);
+}
 
 if ($me === false || ($me['status'] ?? '') !== 'active') {
     $_SESSION = [];
@@ -58,24 +66,33 @@ if (isset($_SESSION['admin_flash_notice']) && is_string($_SESSION['admin_flash_n
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $postedToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token']) ? $_POST['csrf_token'] : '';
+    $postedToken = '';
+    if (isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])) {
+        $postedToken = $_POST['csrf_token'];
+    }
     if (!hash_equals($_SESSION['admin_csrf'], $postedToken)) {
         http_response_code(403);
         $error = 'セキュリティトークンが無効です。ページを再読み込みしてください。';
     } else {
-        $result = admin_handle_post($pdo, $_POST, $myRank, $accountId);
+        $result = admin_handle_post($pdo, $env, $_POST, $myRank, $accountId);
         $error = $result['error'];
         if ($error === '') {
             $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
             $_SESSION['admin_flash_notice'] = $result['notice'];
-            $targetPath = ($page === 'ledger') ? '/ledger' : '/office';
+            $targetPath = '/office';
+            if ($page === 'ledger') {
+                $targetPath = '/ledger';
+            }
             header('Location: ' . $basePath . $targetPath);
             exit;
         }
     }
 }
 
-$searchQuery = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '';
+$searchQuery = '';
+if (isset($_GET['q']) && is_string($_GET['q'])) {
+    $searchQuery = trim($_GET['q']);
+}
 if ($page === 'ledger' && core_can_view_ledger($myRank)) {
     admin_render_ledger($pdo, $env, $myRank, $error, $notice);
     exit;

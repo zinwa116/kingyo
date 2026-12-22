@@ -1,0 +1,120 @@
+<!-- ================= [BLOCK: RECEIPT_CARD] ここからコピー ================= -->
+<div id="digital-receipt-card" class="card" role="region" aria-label="デジタルレシート">
+    <div class="row">
+        <div>
+            <span class="badge">お支払い完了</span>
+            <p class="text-bold mb-0">{{MY_NICKNAME}}{{HONORIFIC}}</p>
+            <p class="text-sub mb-0">取引番号：#{{TX_ID}} ／ 決済日時：{{CREATED_AT}}</p>
+        </div>
+        <button type="button" id="btn-close-receipt" class="btn-sm" aria-label="レシートを閉じる">閉じる</button>
+    </div>
+    <div class="card bg-gray mb-0">
+        <div class="row">
+            <span class="text-sub">支払先</span>
+            <span><strong>{{CP_NAME}}</strong>（口座番号：{{CP_ID}}）</span>
+        </div>
+        {{MEMO_ROW}}
+        <div class="row mb-0">
+            <span class="text-sub">お支払い金額</span>
+            <span class="text-bold">{{AMOUNT}} {{CURRENCY_UNIT}}</span>
+        </div>
+    </div>
+</div>
+<!-- ================= [BLOCK: RECEIPT_CARD] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: RECEIPT_MEMO_ROW] ここからコピー ================= -->
+<div class="row">
+    <span class="text-sub">メモ</span>
+    <span>{{MEMO}}</span>
+</div>
+<!-- ================= [BLOCK: RECEIPT_MEMO_ROW] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: SUMMARY] ここからコピー ================= -->
+{{ERROR_BLOCK}}
+{{NOTICE_BLOCK}}
+<div class="card">
+    <div class="row mb-0">
+        <div>
+            <p class="text-sub">支払人</p>
+            <p class="text-bold">{{RANK_BADGE}} {{NICKNAME}}<span class="text-sub">{{HONORIFIC}}</span></p>
+            <p class="mb-0"><a href="{{BASE_PATH}}/passbook">口座番号は通帳へ</a></p>
+        </div>
+        <div class="text-right">
+            <p class="text-sub">現在の残高</p>
+            <p class="text-bold"><span id="home-balance-text" data-real-balance="{{BALANCE}}">***</span> {{CURRENCY_UNIT}}</p>
+            <button type="button" id="btn-toggle-balance" class="btn-sm" aria-pressed="false">表示する</button>
+        </div>
+    </div>
+</div>
+<!-- ================= [BLOCK: SUMMARY] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: TRANSFER_FORM] ここからコピー ================= -->
+<form method="post" action="{{BASE_PATH}}/home" data-confirm="{RECIPIENT} へ {AMOUNT} を支払います。よろしいですか？">
+    <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+    <input type="hidden" name="action" value="transfer">
+    <input type="hidden" id="memo" name="memo" value="">
+    <input type="hidden" id="qr_payload" name="qr_payload" value="">
+
+    <div class="card">
+        <div class="row">
+            <h2 class="mb-0">お支払い</h2>
+            <span class="badge">{{FEE_INFO}}</span>
+        </div>
+
+        <button type="button" id="btn-scan-qr" aria-expanded="false" aria-controls="scan-qr-panel">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                <line x1="7" y1="12" x2="17" y2="12"/>
+            </svg>
+            <span>QRコードを読み取る</span>
+        </button>
+
+        <div id="scan-qr-panel" class="card bg-gray" hidden>
+            <video id="qr-video" playsinline></video>
+            <p id="qr-scan-status" class="text-sub" aria-live="polite"></p>
+            <button type="button" id="btn-close-scan" class="btn-sub mb-0">閉じる</button>
+        </div>
+
+        <label for="to_account_id">振込先口座番号（数字）</label>
+        <input type="number" id="to_account_id" name="to_account_id" class="mb-0" inputmode="numeric" min="1" step="1" required placeholder="例：2" value="{{PRESET_TO}}">
+        <p id="recipient-name-preview" class="input-hint" aria-live="polite"></p>
+
+        <div class="inline-row">
+            <label for="amount" class="mb-0">お支払い金額（{{CURRENCY_UNIT}}）</label>
+            <span id="fixed-price-badge" class="badge" hidden>定価 <span id="min-price-text">0</span>{{CURRENCY_UNIT}}以上</span>
+        </div>
+        <input type="number" id="amount" name="amount" class="mb-0" inputmode="numeric" min="1" max="1000000000000" step="1" required placeholder="例：100">
+        <p id="amount-comma-preview" class="input-hint" aria-live="polite"></p>
+        <p id="min-price-hint" class="error" hidden>※定価より下げられません{{TIP_HINT_SUFFIX}}</p>
+
+        <div id="item-name-display-wrap" class="card bg-gray" hidden>
+            <div id="item-name-label" class="text-bold"></div>
+        </div>
+        <div id="item-name-input-wrap">
+            <label for="item_name">メモ（任意）</label>
+            <input type="text" id="item_name" name="item_name" maxlength="60" class="mb-0">
+        </div>
+    </div>
+
+    {{TIP_CARD}}
+
+    <button type="submit">お支払いを実行する</button>
+</form>
+<!-- ================= [BLOCK: TRANSFER_FORM] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: TIP_CARD] ここからコピー ================= -->
+<div class="card">
+    <h2>チップ（任意）</h2>
+    <p class="text-sub">ワンタップでチップを追加（再タップで解除）</p>
+    <div class="grid-3" role="group" aria-label="チップ上乗せボタン">
+        <button type="button" class="btn-sub btn-tip mb-0" data-tip="10" aria-pressed="false">+10{{CURRENCY_UNIT}}</button>
+        <button type="button" class="btn-sub btn-tip mb-0" data-tip="50" aria-pressed="false">+50{{CURRENCY_UNIT}}</button>
+        <button type="button" class="btn-sub btn-tip mb-0" data-tip="100" aria-pressed="false">+100{{CURRENCY_UNIT}}</button>
+    </div>
+    <label for="support_message">メッセージ（任意）</label>
+    <input type="text" id="support_message" name="support_message" maxlength="60" placeholder="例：おいしかったです！" class="mb-0">
+</div>
+<!-- ================= [BLOCK: TIP_CARD] ここまでコピー ================= -->

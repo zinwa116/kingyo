@@ -1,0 +1,52 @@
+<!-- ================= [BLOCK: PASSBOOK_MAIN] ここからコピー ================= -->
+<div class="card">
+    <div class="row mb-0">
+        <div>
+            <p class="text-sub">口座番号</p>
+            <div>
+                <span id="my-account-no" class="text-bold">{{ACCOUNT_NO}}</span>
+                <button type="button" id="btn-copy-acc" class="btn-sm" aria-label="口座番号をコピー">コピー</button>
+            </div>
+        </div>
+        <div>
+            <span class="text-sub">現在の残高：</span>
+            <span id="home-balance-text" class="text-bold" data-real-balance="{{BALANCE}}">***</span>
+            <span>{{CURRENCY_UNIT}}</span>
+            <button type="button" id="btn-toggle-balance" class="btn-sm" aria-pressed="false">表示する</button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>取引明細（通帳）</h2>
+    <div class="table-wrap">
+        <table aria-label="取引明細（通帳）">
+            <thead>
+                <tr>
+                    <th scope="col">日時</th>
+                    <th scope="col">口座番号</th>
+                    <th scope="col">お取引先</th>
+                    <th scope="col" class="text-right">金額</th>
+                    <th scope="col">メモ</th>
+                    <th scope="col">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{HISTORY_ROWS}}
+            </tbody>
+        </table>
+    </div>
+    {{PAGINATION}}
+</div>
+<!-- ================= [BLOCK: PASSBOOK_MAIN] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: HISTORY_ROW] ここからコピー ================= -->
+<tr>
+    <td>{{CREATED_AT}}</td>
+    <td>{{COUNTERPARTY_ID}}</td>
+    <td>{{COUNTERPARTY_NAME}}</td>
+    <td class="{{AMOUNT_CLASS}}">{{AMOUNT_TEXT}}</td>
+    <td>{{MEMO}}</td>
+    <td>{{RESEND_ACTION}}</td>
+</tr>
+<!-- ================= [BLOCK: HISTORY_ROW] ここまでコピー ================= -->

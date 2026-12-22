@@ -1,38 +1,41 @@
+<!-- ================= [BLOCK: MGMT_MAIN] ここからコピー ================= -->
 {{ERROR_BLOCK}}
 {{NOTICE_BLOCK}}
 {{ISSUED_BOX}}
 <div class="card">
-    <h3>API通信パフォーマンス監視</h3>
-    <div class="box">
-        平均応答時間：<strong>{{PERF_AVG}} ms</strong>（直近 {{PERF_COUNT}} 件）<br>
-        最大応答時間：<strong>{{PERF_MAX}} ms</strong>
+    <h2>API通信パフォーマンス監視</h2>
+    <div class="card bg-gray">
+        <p class="mb-0">平均応答時間：<strong>{{PERF_AVG}} ms</strong>（直近 {{PERF_COUNT}} 件）</p>
+        <p class="mb-0">最大応答時間：<strong>{{PERF_MAX}} ms</strong></p>
     </div>
-    <p class="text-sm text-muted mt-1">外部決済・認可API（直近100リクエスト）の処理遅延を自動計測しています。</p>
+    <p class="text-sub mb-0">外部決済・認可API（直近100リクエスト）の処理遅延を自動計測しています。</p>
 </div>
 <div class="card">
-    <h3>新規APIキー発行</h3>
-    <form method="post" action="{{BASE_PATH}}/api_mgmt">
+    <h2>新規APIキー発行</h2>
+    <form method="post" action="{{BASE_PATH}}/api_mgmt" data-confirm="新しいAPIキーを発行しますか？（発行されたキーは1度しか表示されないため、必ず控えてください）">
         <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
         <input type="hidden" name="action" value="issue">
-        <input type="text" name="service_name" maxlength="64" aria-label="連携サービス名" placeholder="例：Kingyo PAY" required>
-        <button type="submit">新しいAPIキーを発行する</button>
+        <label for="api_service_name">連携サービス名</label>
+        <input type="text" id="api_service_name" name="service_name" maxlength="64" placeholder="例：Kingyo PAY" required>
+        <label for="api_merchant_id">加盟店受取口座番号（2以上）</label>
+        <input type="number" id="api_merchant_id" name="merchant_account_id" inputmode="numeric" min="2" step="1" placeholder="例：2" required>
+        <p id="merchant-name-preview" class="text-sub" aria-live="polite" hidden></p>
+        <button type="submit" class="mb-0">新しいAPIキーを発行する</button>
     </form>
 </div>
 <div class="card">
-    <h3>即時動作確認テスト</h3>
+    <h2>即時動作確認テスト</h2>
     <form method="post" action="{{BASE_PATH}}/api_mgmt">
         <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
         <input type="hidden" name="action" value="test">
-        <div class="pw-field-wrap">
-            <input type="password" name="test_key" maxlength="128" autocomplete="off" aria-label="検証するAPIキー" placeholder="bk_live_..." required>
-        </div>
-        <button type="submit">キー検証テストを実行</button>
+        <input type="password" name="test_key" maxlength="128" autocomplete="off" aria-label="検証するAPIキー" placeholder="bk_live_..." required>
+        <button type="submit" class="mb-0">キー検証テストを実行</button>
     </form>
 </div>
-<div class="card">
-    <h3>発行済みAPIキーリスト</h3>
-    <div class="table-scroll">
-        <table class="ledger-table" aria-label="発行済みAPIキーリスト">
+<div class="card mb-0">
+    <h2>発行済みAPIキーリスト</h2>
+    <div class="table-wrap mb-0">
+        <table aria-label="発行済みAPIキーリスト" class="mb-0">
             <thead>
                 <tr>
                     <th scope="col">ID</th>
@@ -49,3 +52,24 @@
         </table>
     </div>
 </div>
+<!-- ================= [BLOCK: MGMT_MAIN] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: KEY_ROW] ここからコピー ================= -->
+<tr>
+    <td>{{ID}}</td>
+    <td>{{SERVICE_NAME}}</td>
+    <td><code>{{KEY_PREFIX}}</code></td>
+    <td>{{STATUS}}</td>
+    <td>{{CREATED_AT}}</td>
+    <td>{{ACTION_HTML}}</td>
+</tr>
+<!-- ================= [BLOCK: KEY_ROW] ここまでコピー ================= -->
+
+<!-- ================= [BLOCK: REVOKE_ACTION] ここからコピー ================= -->
+<form method="post" action="{{BASE_PATH}}/api_mgmt" class="inline-row mb-0" data-confirm="APIキー（ID: {{KEY_ID}}）を失効させますか？失効するとこのキーでの外部連携は即座に停止します。">
+    <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+    <input type="hidden" name="action" value="revoke">
+    <input type="hidden" name="key_id" value="{{KEY_ID}}">
+    <button type="submit" class="btn-sm btn-danger" aria-label="APIキー（ID: {{KEY_ID}}）を失効">失効</button>
+</form>
+<!-- ================= [BLOCK: REVOKE_ACTION] ここまでコピー ================= -->

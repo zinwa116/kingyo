@@ -58,6 +58,7 @@ if (isset($_GET['p']) && is_string($_GET['p']) && $_GET['p'] !== '') {
             'oauth/authorize'  => 'oauth_authorize',
             'oauth/token'      => 'oauth_token',
             'lookup-recipient' => 'lookup_recipient',
+            'qr-sign'          => 'qr_sign',
         ];
         $page = $slashMap[$cleanPath] ?? $cleanPath;
     }
@@ -73,6 +74,7 @@ $routes = [
     'nickname'         => 'bank',
     'password'         => 'bank',
     'lookup_recipient' => 'bank',
+    'qr_sign'          => 'bank',
     'office'           => 'admin',
     'ledger'           => 'admin',
     'api_mgmt'         => 'api',

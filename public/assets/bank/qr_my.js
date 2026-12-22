@@ -1,6 +1,6 @@
-import { bindAmountPreview } from '../core/form_input_helpers.js?v=1';
-import { normalizeDigits, parseValidAmount, buildQrState } from './qr_my_payload.js?v=1';
-import { renderQrToElement, printQrSheet } from './qr_my_print.js?v=1';
+import { bindAmountPreview } from '../core/form_input_helpers.js';
+import { normalizeDigits, parseValidAmount, buildQrState } from './qr_my_payload.js';
+import { renderQrToElement, printQrSheet } from './qr_my_print.js';
 
 const myNoEl = document.getElementById('my-account-no');
 const btnCopyAcc = document.getElementById('btn-copy-acc');
@@ -19,6 +19,56 @@ const btnPrintQr = document.getElementById('btn-print-qr');
 let confirmedState = null;
 
 const updateCommaPreview = bindAmountPreview(qrAmountEl, qrCommaPreview);
+
+const resolveSignEndpoint = () => {
+    const base = (document.body?.dataset?.basePath ?? '').replace(/\/+$/, '');
+    return `${base}/qr-sign`;
+};
+
+const fetchSignedQrText = async (state) => {
+    const csrfToken = document.querySelector('input[name="csrf_token"]')?.value
+        ?? document.body?.dataset?.csrfToken
+        ?? '';
+    const body = new URLSearchParams();
+    body.set('csrf_token', csrfToken);
+    body.set('amt', String(state.amt));
+    body.set('memo', state.memo);
+
+    const res = await fetch(resolveSignEndpoint(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        body: body.toString(),
+        credentials: 'same-origin',
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.ok || typeof data.qr_text !== 'string') {
+        throw new Error(data?.error ?? 'QRコードの署名発行に失敗しました。');
+    }
+    return data.qr_text;
+};
+
+const showQrError = (message) => {
+    confirmedState = null;
+    if (qrErrorEl) {
+        qrErrorEl.textContent = message;
+        qrErrorEl.removeAttribute('hidden');
+    }
+    qrResultArea?.setAttribute('hidden', '');
+};
+
+const buildSignedState = async () => {
+    const state = buildQrState({
+        acc: (myNoEl?.textContent ?? '').trim(),
+        rawAmt: normalizeDigits(qrAmountEl?.value ?? ''),
+        rawMemo: qrMemoEl?.value ?? '',
+        rawCatchcopy: qrCatchcopyEl?.value ?? '',
+    });
+    if (!state.valid) return state;
+    if (state.amt === 0 && state.memo === '') return state;
+
+    const signedText = await fetchSignedQrText(state);
+    return { ...state, qrText: signedText };
+};
 
 qrAmountEl?.addEventListener('blur', () => {
     const normalized = normalizeDigits(qrAmountEl.value);
@@ -40,38 +90,33 @@ btnCopyAcc?.addEventListener('click', async () => {
     }
 });
 
-const getCurrentState = () => buildQrState({
-    acc: (myNoEl?.textContent ?? '').trim(),
-    rawAmt: normalizeDigits(qrAmountEl?.value ?? ''),
-    rawMemo: qrMemoEl?.value ?? '',
-    rawCatchcopy: qrCatchcopyEl?.value ?? '',
-});
-
-btnGenerateQr?.addEventListener('click', () => {
-    const state = getCurrentState();
-    if (!state.valid) {
-        confirmedState = null;
-        if (qrErrorEl) {
-            qrErrorEl.textContent = state.error;
-            qrErrorEl.removeAttribute('hidden');
+btnGenerateQr?.addEventListener('click', async () => {
+    btnGenerateQr.disabled = true;
+    try {
+        const state = await buildSignedState();
+        if (!state.valid) {
+            showQrError(state.error);
+            return;
         }
-        qrResultArea?.setAttribute('hidden', '');
-        return;
-    }
 
-    if (qrAmountEl && state.amt > 0) {
-        qrAmountEl.value = String(state.amt);
-        updateCommaPreview();
-    }
+        if (qrAmountEl && state.amt > 0) {
+            qrAmountEl.value = String(state.amt);
+            updateCommaPreview();
+        }
 
-    confirmedState = state;
-    if (qrErrorEl) {
-        qrErrorEl.textContent = '';
-        qrErrorEl.setAttribute('hidden', '');
+        confirmedState = state;
+        if (qrErrorEl) {
+            qrErrorEl.textContent = '';
+            qrErrorEl.setAttribute('hidden', '');
+        }
+        qrResultArea?.removeAttribute('hidden');
+        if (qrPreview) qrPreview.textContent = state.previewText;
+        renderQrToElement(qrBox, state.qrText, 240);
+    } catch (err) {
+        showQrError(err instanceof Error ? err.message : 'QRコードの作成に失敗しました。');
+    } finally {
+        btnGenerateQr.disabled = false;
     }
-    qrResultArea?.removeAttribute('hidden');
-    if (qrPreview) qrPreview.textContent = state.previewText;
-    renderQrToElement(qrBox, state.qrText, 240);
 });
 
 btnResetQr?.addEventListener('click', () => {
@@ -90,11 +135,20 @@ btnResetQr?.addEventListener('click', () => {
     qrAmountEl?.focus();
 });
 
-btnPrintQr?.addEventListener('click', () => {
-    const state = confirmedState ?? getCurrentState();
-    if (!state.valid) {
-        alert(state.error ?? '先にQRコードを作成してください。');
+btnPrintQr?.addEventListener('click', async () => {
+    if (confirmedState && confirmedState.valid) {
+        printQrSheet(confirmedState, qrCatchcopyEl?.value ?? '');
         return;
     }
-    printQrSheet(state, qrCatchcopyEl?.value ?? '');
+    try {
+        const state = await buildSignedState();
+        if (!state.valid) {
+            alert(state.error ?? '先にQRコードを作成してください。');
+            return;
+        }
+        confirmedState = state;
+        printQrSheet(state, qrCatchcopyEl?.value ?? '');
+    } catch (err) {
+        alert(err instanceof Error ? err.message : 'QRコードの作成に失敗しました。');
+    }
 });

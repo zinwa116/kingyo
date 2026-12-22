@@ -1,12 +1,10 @@
-import { applyDisburseQrPayload } from './disburse_qr_payload.js?v=1';
+import { applyDisburseQrPayload } from './disburse_qr_payload.js';
 
 const btnScan = document.getElementById('btn-scan-qr');
 const btnClose = document.getElementById('btn-close-scan');
 const panel = document.getElementById('scan-qr-panel');
 const video = document.getElementById('qr-video');
 const status = document.getElementById('qr-scan-status');
-const qrTextInput = document.getElementById('qr-text-input');
-const btnApplyQrText = document.getElementById('btn-apply-qr-text');
 
 let stream = null;
 let scanning = false;
@@ -60,7 +58,7 @@ if (btnScan && panel && video) {
         btnScan.setAttribute('aria-expanded', 'true');
 
         if ((!hasNative && !hasJsQr) || !navigator.mediaDevices?.getUserMedia) {
-            if (status) status.textContent = 'カメラ未対応のため、下の入力欄からQR文字列を貼り付けてください。';
+            if (status) status.textContent = 'カメラ未対応のため、下の入力欄に直接口座番号と金額を入力してください。';
             return;
         }
 
@@ -79,12 +77,11 @@ if (btnScan && panel && video) {
             if (hasNative) scanLoopNative(new window.BarcodeDetector({ formats: ['qr_code'] }));
             else scanLoopJsQr();
         } catch {
-            if (status) status.textContent = 'カメラが使用できないため、下の入力欄からQR文字列を貼り付けてください。';
+            if (status) status.textContent = 'カメラが使用できないため、下の入力欄に直接口座番号と金額を入力してください。';
         }
     });
 }
 
-btnApplyQrText?.addEventListener('click', () => applyDisburseQrPayload(qrTextInput?.value, stopScan));
 btnClose?.addEventListener('click', stopScan);
 window.addEventListener('pagehide', stopScan);
 document.addEventListener('visibilitychange', () => {

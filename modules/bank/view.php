@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 if (!defined('MODULES_DIR')) {
@@ -61,26 +62,46 @@ function bank_render_sub_settings(PDO $pdo, array $env, int $accountId, string $
     $csrf = bank_esc((string)($_SESSION['bank_csrf'] ?? ''));
     $pwMinLen = (string)max(1, min(72, (int)($env['MIN_PASSWORD_LEN'] ?? 6)));
 
-    $title = ($page === 'nickname') ? 'ニックネーム変更' : 'パスワード変更';
-    $tplFile = ($page === 'nickname') ? '/bank/nickname_form.html' : '/bank/password_form.html';
+    $title = 'パスワード変更';
+    $tplFile = '/bank/password_form.html';
+    if ($page === 'nickname') {
+        $title = 'ニックネーム変更';
+        $tplFile = '/bank/nickname_form.html';
+    }
+
     $tplPath = TEMPLATES_DIR . $tplFile;
-    $rawTpl = is_file($tplPath) ? file_get_contents($tplPath) : false;
+    $rawTpl = false;
+    if (is_file($tplPath)) {
+        $rawTpl = file_get_contents($tplPath);
+    }
     if ($rawTpl === false) {
         throw new RuntimeException('Template not found: ' . $tplFile);
     }
 
-    $errHtml = ($error !== '') ? '<div class="error">' . bank_esc($error) . '</div>' : '';
-    $notHtml = ($notice !== '') ? '<div class="notice">' . bank_esc($notice) . '</div>' : '';
-    $navHtml = ($mustChangePw === 1) ? '' : bank_build_nav($roleRank);
+    $errHtml = '';
+    if ($error !== '') {
+        $errHtml = '<div class="error">' . bank_esc($error) . '</div>';
+    }
+
+    $notHtml = '';
+    if ($notice !== '') {
+        $notHtml = '<div class="notice">' . bank_esc($notice) . '</div>';
+    }
+
+    $navHtml = '';
+    if ($mustChangePw !== 1) {
+        $navHtml = bank_build_nav($roleRank);
+    }
+
     $basePath = bank_esc(bank_get_base_path());
 
     $body = strtr($rawTpl, [
-        '{{BASE_PATH}}' => $basePath,
-        '{{ERROR_BLOCK}}' => $errHtml,
+        '{{BASE_PATH}}'    => $basePath,
+        '{{ERROR_BLOCK}}'  => $errHtml,
         '{{NOTICE_BLOCK}}' => $notHtml,
-        '{{NICKNAME}}' => $nickname,
-        '{{CSRF_TOKEN}}' => $csrf,
-        '{{PW_MIN_LEN}}' => $pwMinLen,
+        '{{NICKNAME}}'     => $nickname,
+        '{{CSRF_TOKEN}}'   => $csrf,
+        '{{PW_MIN_LEN}}'   => $pwMinLen,
     ]);
-    core_render_layout($env, $title, $navHtml, $body, ['assets/bank/forms.css?v=1']);
+    core_render_layout($env, $title, $navHtml, $body, []);
 }

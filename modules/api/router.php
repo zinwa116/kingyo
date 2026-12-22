@@ -46,12 +46,18 @@ if ($page === 'oauth_authorize' && $isStopped) {
 }
 
 $scriptDir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? ''))), '/');
-$basePath = ($scriptDir === '' || $scriptDir === '/') ? '' : $scriptDir;
+$basePath = $scriptDir;
+if ($scriptDir === '' || $scriptDir === '/') {
+    $basePath = '';
+}
 $accountId = (int)($_SESSION['account_id'] ?? 0);
 $sqlMe = 'SELECT role_rank, status, must_change_password FROM accounts WHERE id = :id LIMIT 1';
 $meStmt = $pdo->prepare($sqlMe);
 $meStmt->execute([':id' => $accountId]);
-$me = $accountId > 0 ? $meStmt->fetch(PDO::FETCH_ASSOC) : false;
+$me = false;
+if ($accountId > 0) {
+    $me = $meStmt->fetch(PDO::FETCH_ASSOC);
+}
 
 if ($me === false || ($me['status'] ?? '') !== 'active') {
     $_SESSION = [];
@@ -80,13 +86,22 @@ if (!isset($_SESSION['api_csrf']) || !is_string($_SESSION['api_csrf'])) {
     $_SESSION['api_csrf'] = bin2hex(random_bytes(32));
 }
 
-$issuedKey = is_string($_SESSION['api_flash_key'] ?? null) ? $_SESSION['api_flash_key'] : '';
-$notice = is_string($_SESSION['api_flash_notice'] ?? null) ? $_SESSION['api_flash_notice'] : '';
+$issuedKey = '';
+if (isset($_SESSION['api_flash_key']) && is_string($_SESSION['api_flash_key'])) {
+    $issuedKey = $_SESSION['api_flash_key'];
+}
+$notice = '';
+if (isset($_SESSION['api_flash_notice']) && is_string($_SESSION['api_flash_notice'])) {
+    $notice = $_SESSION['api_flash_notice'];
+}
 $error = '';
 unset($_SESSION['api_flash_key'], $_SESSION['api_flash_notice']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $postedToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token']) ? $_POST['csrf_token'] : '';
+    $postedToken = '';
+    if (isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])) {
+        $postedToken = $_POST['csrf_token'];
+    }
     if (!hash_equals($_SESSION['api_csrf'], $postedToken)) {
         http_response_code(403);
         $error = 'セキュリティトークンが無効です。ページを再読み込みしてください。';

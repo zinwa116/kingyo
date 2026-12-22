@@ -1,24 +1,24 @@
 </main>
-    <footer class="site-footer">
+    <footer>
         <p>&copy; 2026 {{BANK_NAME}}</p>
     </footer>
-    <div id="site-qr-modal" class="qr-modal" hidden>
-        <div class="qr-modal-card">
+    <div id="site-qr-modal" class="modal">
+        <div class="card text-center">
             <h2>{{BANK_NAME}} サイトQR</h2>
-            <p class="text-sm text-muted">スマホのカメラで読み取ってアクセスできます</p>
-            <div class="box mt-1 mb-1">
-                <div id="site-qr-box" class="my-qr-box"></div>
+            <p class="text-sub">スマホのカメラで読み取ってアクセスできます</p>
+            <div class="card bg-gray">
+                <div id="site-qr-box"></div>
             </div>
-            <div id="site-qr-url" class="text-sm text-muted mb-1"></div>
-            <div class="row">
-                <button type="button" id="btn-copy-site-qr">URLをコピーする</button>
-                <button type="button" id="btn-close-site-qr" class="btn-sub">画面を閉じる</button>
+            <p id="site-qr-url" class="text-sub"></p>
+            <div class="grid-2 mb-0">
+                <button type="button" id="btn-copy-site-qr" class="mb-0">URLをコピーする</button>
+                <a href="#" id="btn-close-site-qr" class="btn-sub mb-0">画面を閉じる</a>
             </div>
         </div>
     </div>
     <script src="{{BASE_PATH}}/assets/core/qrcode.min.js"></script>
-    <script type="module" src="{{BASE_PATH}}/assets/core/site_qr.js?v=1"></script>
-    <script type="module" src="{{BASE_PATH}}/assets/core/ui_enhance.js?v=1"></script>
-    <script type="module" src="{{BASE_PATH}}/assets/core/form_guard.js?v=1"></script>
+    <script type="module" src="{{BASE_PATH}}/assets/core/site_qr.js"></script>
+    <script type="module" src="{{BASE_PATH}}/assets/core/ui_enhance.js"></script>
+    <script type="module" src="{{BASE_PATH}}/assets/core/form_guard.js"></script>
 {{EXTRA_JS}}</body>
 </html>

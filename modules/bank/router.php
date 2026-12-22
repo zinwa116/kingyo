@@ -14,6 +14,7 @@ require_once MODULES_DIR . '/bank/schema.php';
 require_once MODULES_DIR . '/bank/transfer.php';
 require_once MODULES_DIR . '/bank/account_update.php';
 require_once MODULES_DIR . '/bank/lookup.php';
+require_once MODULES_DIR . '/bank/qr_sign.php';
 require_once MODULES_DIR . '/bank/view.php';
 
 $settings = core_load_settings(false);
@@ -48,7 +49,7 @@ $_SESSION['must_change_password'] = (int)$accRow['must_change_password'];
 $mustChangePw = ((int)$accRow['must_change_password'] === 1);
 
 if ($mustChangePw && $page !== 'password') {
-    if ($page === 'lookup_recipient') {
+    if ($page === 'lookup_recipient' || $page === 'qr_sign') {
         http_response_code(403);
         exit;
     }
@@ -58,6 +59,11 @@ if ($mustChangePw && $page !== 'password') {
 
 if ($page === 'lookup_recipient') {
     bank_handle_recipient_lookup($pdo, $settings, $accountId);
+    exit;
+}
+
+if ($page === 'qr_sign') {
+    bank_handle_qr_sign($settings, $accountId);
     exit;
 }
 
@@ -88,40 +94,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (is_file(STORAGE_DIR . '/maintenance.lock')) {
             $error = '現在緊急メンテナンス中のため、送金処理は停止しています。';
         } else {
-            $itemName = trim((string)($_POST['item_name'] ?? ''));
-            $supportMsg = trim((string)($_POST['support_message'] ?? ''));
-            $combinedMemo = '';
-            if ($itemName !== '' && $supportMsg !== '') {
-                $combinedMemo = $itemName . ' / ' . $supportMsg;
-            } elseif ($itemName !== '') {
-                $combinedMemo = $itemName;
-            } elseif ($supportMsg !== '') {
-                $combinedMemo = $supportMsg;
-            } else {
-                $combinedMemo = trim((string)($_POST['memo'] ?? ''));
-            }
-
             $toAccId = (int)($_POST['to_account_id'] ?? 0);
             $amtVal = (int)($_POST['amount'] ?? 0);
-            $idemKey = bin2hex(random_bytes(24));
-            $error = bank_execute_transfer($pdo, $accountId, $toAccId, $amtVal, mb_substr($combinedMemo, 0, 100, 'UTF-8'), 'WEB', $idemKey);
+            $qrPayloadRaw = '';
+            if (isset($_POST['qr_payload']) && is_string($_POST['qr_payload'])) {
+                $qrPayloadRaw = $_POST['qr_payload'];
+            }
 
-            if ($error === '') {
-                $stmtTx = $pdo->prepare('SELECT g.id, a.nickname FROM tx_groups g LEFT JOIN accounts a ON a.id = :to_id WHERE g.idempotency_key = :idem LIMIT 1');
-                $stmtTx->execute([':to_id' => $toAccId, ':idem' => $idemKey]);
-                $txInfo = $stmtTx->fetch(PDO::FETCH_ASSOC);
-                $_SESSION['last_receipt_tx_id'] = (int)($txInfo['id'] ?? 0);
-                $_SESSION['bank_csrf'] = bin2hex(random_bytes(32));
+            $qrCheck = bank_verify_and_enforce_qr_transfer(
+                $settings,
+                $qrPayloadRaw,
+                $toAccId,
+                $amtVal,
+                (string)($_POST['item_name'] ?? ''),
+                (string)($_POST['support_message'] ?? ''),
+                (string)($_POST['memo'] ?? '')
+            );
 
-                $cpNick = trim((string)($txInfo['nickname'] ?? ''));
-                $cpDisp = '口座番号：' . $toAccId;
-                if ($cpNick !== '') {
-                    $cpDisp = $cpNick . '（口座番号：' . $toAccId . '）';
+            if ($qrCheck['error'] !== '') {
+                $error = $qrCheck['error'];
+            } else {
+                $idemKey = bin2hex(random_bytes(24));
+                $error = bank_execute_transfer($pdo, $accountId, $toAccId, $amtVal, $qrCheck['memo'], 'WEB', $idemKey);
+
+                if ($error === '') {
+                    $stmtTx = $pdo->prepare('SELECT g.id, a.nickname FROM tx_groups g LEFT JOIN accounts a ON a.id = :to_id WHERE g.idempotency_key = :idem LIMIT 1');
+                    $stmtTx->execute([':to_id' => $toAccId, ':idem' => $idemKey]);
+                    $txInfo = $stmtTx->fetch(PDO::FETCH_ASSOC);
+                    $_SESSION['last_receipt_tx_id'] = (int)($txInfo['id'] ?? 0);
+                    $_SESSION['bank_csrf'] = bin2hex(random_bytes(32));
+
+                    $cpNick = trim((string)($txInfo['nickname'] ?? ''));
+                    $cpDisp = '口座番号：' . $toAccId;
+                    if ($cpNick !== '') {
+                        $cpDisp = $cpNick . '（口座番号：' . $toAccId . '）';
+                    }
+
+                    $_SESSION['bank_flash_notice'] = $cpDisp . ' へ ' . number_format($amtVal) . ' ' . $currencyUnit . 'のお支払いが完了しました（完了時刻：' . date('H:i:s') . '）。';
+                    header('Location: ' . $basePath . '/home');
+                    exit;
                 }
-
-                $_SESSION['bank_flash_notice'] = $cpDisp . ' へ ' . number_format($amtVal) . ' ' . $currencyUnit . 'のお支払いが完了しました（完了時刻：' . date('H:i:s') . '）。';
-                header('Location: ' . $basePath . '/home');
-                exit;
             }
         }
     } elseif ($page === 'nickname') {

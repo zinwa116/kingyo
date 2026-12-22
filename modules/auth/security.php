@@ -56,6 +56,37 @@ SQL;
 }
 
 #[\NoDiscard]
+function auth_check_and_increment_register_limit(PDO $pdo, string $regIpHash): bool
+{
+    $sqlSel = 'SELECT fail_count, updated_at FROM login_rate_limits WHERE ip_hash = :ip LIMIT 1 FOR UPDATE';
+    $stmt = $pdo->prepare($sqlSel);
+    $stmt->execute([':ip' => $regIpHash]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($row === false) {
+        $sqlIns = 'INSERT INTO login_rate_limits (ip_hash, fail_count, locked_until, updated_at) VALUES (:ip, 1, NULL, NOW(6))';
+        $pdo->prepare($sqlIns)->execute([':ip' => $regIpHash]);
+        return true;
+    }
+
+    $chkExpired = $pdo->prepare('SELECT 1 FROM login_rate_limits WHERE ip_hash = :ip AND updated_at <= DATE_SUB(NOW(6), INTERVAL 24 HOUR) LIMIT 1');
+    $chkExpired->execute([':ip' => $regIpHash]);
+    if ($chkExpired->fetchColumn() !== false) {
+        $sqlReset = 'UPDATE login_rate_limits SET fail_count = 1, updated_at = NOW(6) WHERE ip_hash = :ip';
+        $pdo->prepare($sqlReset)->execute([':ip' => $regIpHash]);
+        return true;
+    }
+
+    if ((int)$row['fail_count'] >= 3) {
+        return false;
+    }
+
+    $sqlUpd = 'UPDATE login_rate_limits SET fail_count = fail_count + 1, updated_at = NOW(6) WHERE ip_hash = :ip';
+    $pdo->prepare($sqlUpd)->execute([':ip' => $regIpHash]);
+    return true;
+}
+
+#[\NoDiscard]
 function auth_process_register(
     PDO $pdo,
     string $loginId,
@@ -63,34 +94,61 @@ function auth_process_register(
     string $password,
     string $passwordConfirm,
     int $minLoginIdLen = 4,
-    int $minPasswordLen = 6
+    int $minPasswordLen = 6,
+    string $regIpHash = '',
+    bool $isEventOpen = false
 ): string {
     $safeMinId = max(1, min(32, $minLoginIdLen));
     $safeMinPass = max(1, min(72, $minPasswordLen));
     $idPattern = '/^[a-zA-Z0-9_-]{' . $safeMinId . ',32}$/';
-    $hash = '';
+    $cleanNick = trim((string)preg_replace('/[\x00-\x1F\x7F]/u', '', $nickname));
 
     if (preg_match($idPattern, $loginId) !== 1) {
         return 'ログインIDの形式が正しくありません。';
     }
-    if (mb_strlen($nickname, 'UTF-8') < 1 || mb_strlen($nickname, 'UTF-8') > 50) {
+    if (mb_strlen($cleanNick, 'UTF-8') < 1 || mb_strlen($cleanNick, 'UTF-8') > 50) {
         return 'ニックネームは1〜50文字で入力してください。';
     }
     if (strlen($password) < $safeMinPass || strlen($password) > 72 || $password !== $passwordConfirm) {
         return 'パスワードの文字数が基準外か、確認用と一致しません。';
     }
 
-    $sqlCheck = 'SELECT id FROM accounts WHERE login_id = :login_id LIMIT 1';
-    $stmt = $pdo->prepare($sqlCheck);
-    $stmt->execute([':login_id' => $loginId]);
-    if ($stmt->fetch() !== false) {
-        return 'そのログインIDはすでに使用されています。';
+    try {
+        $pdo->beginTransaction();
+
+        if (!$isEventOpen && $regIpHash !== '') {
+            if (!auth_check_and_increment_register_limit($pdo, $regIpHash)) {
+                $pdo->rollBack();
+                return '同一端末・ネットワークからの新規口座開設上限（3回）に達しました。窓口へお問い合わせください。';
+            }
+        }
+
+        $sqlCheck = 'SELECT id FROM accounts WHERE login_id = :login_id LIMIT 1';
+        $stmt = $pdo->prepare($sqlCheck);
+        $stmt->execute([':login_id' => $loginId]);
+        if ($stmt->fetch() !== false) {
+            $pdo->rollBack();
+            return 'そのログインIDはすでに使用されています。';
+        }
+
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $sqlIns = 'INSERT INTO accounts (login_id, nickname, role_rank, auth_hash, must_change_password, status, created_at, updated_at) VALUES (:id, :nick, 0, :hash, 0, :st, NOW(6), NOW(6))';
+        $ins = $pdo->prepare($sqlIns);
+        $ins->execute([
+            ':id'   => $loginId,
+            ':nick' => $cleanNick,
+            ':hash' => $hash,
+            ':st'   => 'pending',
+        ]);
+
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        return '口座開設申請の処理中にエラーが発生しました。';
     }
 
-    $hash = password_hash($password, PASSWORD_DEFAULT);
-    $sqlIns = 'INSERT INTO accounts (login_id, nickname, role_rank, auth_hash, must_change_password, status, created_at, updated_at) VALUES (:id, :nick, 0, :hash, 0, :st, NOW(6), NOW(6))';
-    $ins = $pdo->prepare($sqlIns);
-    $ins->execute([':id' => $loginId, ':nick' => $nickname, ':hash' => $hash, ':st' => 'pending']);
     return '';
 }
 
@@ -104,12 +162,12 @@ function auth_attempt_login(PDO $pdo, string $ipHash, string $loginId, string $p
     $acc = $stmt->fetch(PDO::FETCH_ASSOC);
 
     $targetHash = $dummyHash;
-    if ($acc !== false && (int)$acc['id'] > 0) {
+    if ($acc !== false && (int)$acc['id'] > 1) {
         $targetHash = (string)$acc['auth_hash'];
     }
     $isValid = password_verify($password, $targetHash);
 
-    if ($acc === false || (int)$acc['id'] === 0 || !$isValid) {
+    if ($acc === false || (int)$acc['id'] <= 1 || !$isValid) {
         if (!$isEventOpen) {
             auth_record_login_failure($pdo, $ipHash);
         }
@@ -126,10 +184,10 @@ function auth_attempt_login(PDO $pdo, string $ipHash, string $loginId, string $p
     $del = $pdo->prepare($sqlDel);
     $del->execute([':ip' => $ipHash]);
     return [
-        'ok' => true,
-        'account_id' => (int)$acc['id'],
-        'nickname' => $acc['nickname'],
-        'role_rank' => (int)$acc['role_rank'],
+        'ok'                   => true,
+        'account_id'           => (int)$acc['id'],
+        'nickname'             => $acc['nickname'],
+        'role_rank'            => (int)$acc['role_rank'],
         'must_change_password' => (int)$acc['must_change_password'],
     ];
 }

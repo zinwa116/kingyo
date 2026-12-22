@@ -1,4 +1,4 @@
-import { sanitizeText, setMinPriceLock, setItemDisplayMode, syncCombinedMemo } from './payment_lock.js?v=1';
+import { sanitizeText, setMinPriceLock, setItemDisplayMode, syncCombinedMemo } from './payment_lock.js';
 
 const parsePositiveIntStr = (raw) => {
     const s = String(raw ?? '').trim();
@@ -11,7 +11,7 @@ const parseQrRaw = (trimmed) => {
         if (!/^[1-9][0-9]{0,17}$/.test(trimmed)) {
             return { error: 'QRコードの口座番号が不正です。' };
         }
-        return { acc: trimmed, amtStr: '', memo: '', minAmt: 0 };
+        return { acc: trimmed, amtStr: '', memo: '', minAmt: 0, payload: trimmed };
     }
 
     let parsed = null;
@@ -23,6 +23,10 @@ const parseQrRaw = (trimmed) => {
 
     if (!parsed || typeof parsed !== 'object' || parsed.v !== 1) {
         return { error: '未対応のQRコード形式です。' };
+    }
+
+    if (typeof parsed.sig !== 'string' || !/^[0-9a-f]{64}$/.test(parsed.sig)) {
+        return { error: '署名のない不正なQRコードです。最新の受取QRを使用してください。' };
     }
 
     const acc = String(parsed.to ?? '').trim();
@@ -37,17 +41,25 @@ const parseQrRaw = (trimmed) => {
         if (!amtStr) {
             return { error: 'QRコードの金額データが不正です。' };
         }
-        minAmt = Number(amtStr);
+        if (parsed.fix === 1) {
+            minAmt = Number(amtStr);
+        }
     }
 
-    return { acc, amtStr, memo: sanitizeText(parsed.memo, 60), minAmt };
+    return {
+        acc,
+        amtStr,
+        memo: sanitizeText(parsed.memo, 60),
+        minAmt,
+        payload: trimmed,
+    };
 };
 
 export const applyScannedPayload = (raw, onSuccess) => {
     const toInput = document.getElementById('to_account_id');
     const amountInput = document.getElementById('amount');
+    const qrPayloadInput = document.getElementById('qr_payload');
     const status = document.getElementById('qr-scan-status');
-    const qrTextInput = document.getElementById('qr-text-input');
     const trimmed = String(raw ?? '').trim();
 
     if (!toInput || !trimmed) return false;
@@ -59,14 +71,13 @@ export const applyScannedPayload = (raw, onSuccess) => {
     }
 
     toInput.value = result.acc;
+    if (qrPayloadInput) qrPayloadInput.value = result.payload;
     if (amountInput) amountInput.value = result.amtStr;
     setMinPriceLock(result.minAmt);
     setItemDisplayMode(result.memo !== '', result.memo);
     syncCombinedMemo();
 
     toInput.dispatchEvent(new Event('input'));
-    if (qrTextInput) qrTextInput.value = '';
     onSuccess?.();
     return true;
 };
-

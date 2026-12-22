@@ -1,28 +1,36 @@
-<div class="setup-steps" aria-label="セットアップ手順">
-    <div class="setup-step is-active"><span class="setup-step-num">1</span><span>DB接続設定</span></div>
-    <div class="setup-step"><span class="setup-step-num">2</span><span>銀行・頭取設定</span></div>
-</div>
-<form method="POST" action="{{ACTION_URL}}" autocomplete="off">
-    <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
-    <input type="hidden" name="step" value="db">
+<div class="auth-screen">
+    <div class="card mb-0">
+        <img src="{{BASE_PATH}}/assets/img/logo.svg" alt="{{BANK_NAME}}" class="auth-logo">
+        {{ERROR_BLOCK}}
 
-    <label for="db_host">データベースのホスト名</label>
-    <input type="text" id="db_host" name="db_host" value="{{DB_HOST}}" required placeholder="例: 127.0.0.1 または mysql123.example.ne.jp">
+        <div class="grid-2" aria-label="セットアップ手順">
+            <div class="btn-sub text-center" aria-pressed="true">1. DB接続設定</div>
+            <div class="btn-sub text-center">2. 銀行・頭取設定</div>
+        </div>
 
-    <label for="db_port">ポート番号</label>
-    <input type="number" id="db_port" name="db_port" inputmode="numeric" value="{{DB_PORT}}" min="1" max="65535" required placeholder="3306">
+        <form method="POST" action="{{ACTION_URL}}" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+            <input type="hidden" name="step" value="db">
 
-    <label for="db_name">データベース名</label>
-    <input type="text" id="db_name" name="db_name" value="{{DB_NAME}}" required placeholder="例: system_bank">
+            <label for="db_host">データベースのホスト名</label>
+            <input type="text" id="db_host" name="db_host" value="{{DB_HOST}}" required placeholder="例: 127.0.0.1 または mysql123.example.ne.jp">
 
-    <label for="db_user">データベースユーザー名</label>
-    <input type="text" id="db_user" name="db_user" value="{{DB_USER}}" required placeholder="例: system_bank_user">
+            <label for="db_port">ポート番号</label>
+            <input type="number" id="db_port" name="db_port" inputmode="numeric" value="{{DB_PORT}}" min="1" max="65535" required placeholder="3306">
 
-    <label for="db_pass">データベースパスワード</label>
-    <div class="pw-field-wrap">
-        <input type="password" id="db_pass" name="db_pass" value="{{DB_PASS}}" placeholder="パスワード（空欄可）">
-        <button type="button" class="pw-toggle-btn" aria-label="パスワードの表示切り替え">表示</button>
+            <label for="db_name">データベース名</label>
+            <input type="text" id="db_name" name="db_name" value="{{DB_NAME}}" required placeholder="例: system_bank">
+
+            <label for="db_user">データベースユーザー名</label>
+            <input type="text" id="db_user" name="db_user" value="{{DB_USER}}" required placeholder="例: system_bank_user">
+
+            <label for="db_pass">データベースパスワード</label>
+            <div class="pw-field-wrap">
+                <input type="password" id="db_pass" name="db_pass" value="{{DB_PASS}}" class="pw-input" placeholder="パスワード（空欄可）">
+                <button type="button" class="pw-toggle-btn" aria-label="パスワードの表示切り替え">表示</button>
+            </div>
+
+            <button type="submit">接続テストして次へ進む</button>
+        </form>
     </div>
-
-    <button type="submit">接続テストして次へ進む</button>
-</form>
+</div>
