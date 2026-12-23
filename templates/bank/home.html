@@ -1,14 +1,14 @@
 <!-- ================= [BLOCK: RECEIPT_CARD] ここからコピー ================= -->
-<div id="digital-receipt-card" class="card" role="region" aria-label="デジタルレシート">
+<div id="digital-receipt-card" class="card card-ok" role="region" aria-label="デジタルレシート">
     <div class="row">
         <div>
-            <span class="badge">お支払い完了</span>
+            <span class="badge ok">お支払い完了</span>
             <p class="text-bold mb-0">{{MY_NICKNAME}}{{HONORIFIC}}</p>
             <p class="text-sub mb-0">取引番号：#{{TX_ID}} ／ 決済日時：{{CREATED_AT}}</p>
         </div>
         <button type="button" id="btn-close-receipt" class="btn-sm" aria-label="レシートを閉じる">閉じる</button>
     </div>
-    <div class="card bg-gray mb-0">
+    <div class="card mb-0">
         <div class="row">
             <span class="text-sub">支払先</span>
             <span><strong>{{CP_NAME}}</strong>（口座番号：{{CP_ID}}）</span>
@@ -79,14 +79,14 @@
         </div>
 
         <label for="to_account_id">振込先口座番号（数字）</label>
-        <input type="number" id="to_account_id" name="to_account_id" inputmode="numeric" min="1" step="1" required placeholder="例：2" value="{{PRESET_TO}}">
+        <input type="text" id="to_account_id" name="to_account_id" inputmode="numeric" min="1" required placeholder="例：2" value="{{PRESET_TO}}">
         <p id="recipient-name-preview" class="hint" aria-live="polite"></p>
 
         <div class="inline-row">
             <label for="amount" class="mb-0">お支払い金額（{{CURRENCY_UNIT}}）</label>
             <span id="fixed-price-badge" class="badge hidden">定価 <span id="min-price-text">0</span>{{CURRENCY_UNIT}}以上</span>
         </div>
-        <input type="number" id="amount" name="amount" inputmode="numeric" min="1" max="1000000000000" step="1" required placeholder="例：100">
+        <input type="text" id="amount" name="amount" inputmode="numeric" min="1" max="1000000000000" required placeholder="例：100">
         <p id="amount-comma-preview" class="hint" aria-live="polite"></p>
         <p id="min-price-hint" class="error hidden">※定価より下げられません{{TIP_HINT_SUFFIX}}</p>
 

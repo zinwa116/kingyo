@@ -49,7 +49,7 @@
         <span>受取QRコードを読み取る</span>
     </button>
 
-    <div id="scan-qr-panel" class="card bg-gray" hidden>
+    <div id="scan-qr-panel" class="card bg-gray hidden">
         <video id="qr-video" playsinline></video>
         <p id="qr-scan-status" class="text-sub" aria-live="polite"></p>
         <button type="button" id="btn-close-scan" class="btn-sub mb-0">閉じる</button>
@@ -60,10 +60,10 @@
         <input type="hidden" name="action" value="disburse">
         <input type="hidden" id="qr_payload" name="qr_payload" value="">
         <label for="to_account_id">配布先口座番号</label>
-        <input type="number" id="to_account_id" name="to_account_id" inputmode="numeric" min="2" step="1" placeholder="例: 2" required>
+        <input type="text" id="to_account_id" name="to_account_id" inputmode="numeric" min="2" placeholder="例: 2" required>
         <p id="recipient-name-preview" class="hint" aria-live="polite"></p>
         <label for="amount">配布金額（{{CURRENCY_UNIT}}）</label>
-        <input type="number" id="amount" name="amount" inputmode="numeric" min="1" max="1000000000000" step="1" placeholder="金額（{{CURRENCY_UNIT}}）" required>
+        <input type="text" id="amount" name="amount" inputmode="numeric" min="1" max="1000000000000" placeholder="金額（{{CURRENCY_UNIT}}）" required>
         <p class="amount-preview hint" aria-live="polite"></p>
         <label for="disburse_memo">摘要・メモ（任意・100文字以内）</label>
         <input type="text" id="disburse_memo" name="memo" maxlength="100" placeholder="例: 給与支給 / イベント賞金">
@@ -83,7 +83,7 @@
         <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
         <input type="hidden" name="action" value="supply">
         <label for="supply_amount">金額（{{CURRENCY_UNIT}}）</label>
-        <input type="number" id="supply_amount" name="amount" inputmode="numeric" min="1" max="1000000000000" step="1" placeholder="金額（{{CURRENCY_UNIT}}）" required>
+        <input type="text" id="supply_amount" name="amount" inputmode="numeric" min="1" max="1000000000000" placeholder="金額（{{CURRENCY_UNIT}}）" required>
         <p class="amount-preview hint" aria-live="polite"></p>
         <div class="inline-row" role="radiogroup" aria-label="通貨発行量の変更種別">
             {{ADD_MODE_OPTION}}

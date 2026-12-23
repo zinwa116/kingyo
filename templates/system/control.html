@@ -74,7 +74,7 @@
         <div class="grid-4">
             <div>
                 <label for="new-rank-value">ランク値（整数・重複不可）</label>
-                <input type="number" id="new-rank-value" name="rank_value" min="-99" max="9999" step="1" placeholder="例: 15" required>
+                <input type="text" id="new-rank-value" name="rank_value" inputmode="numeric" min="-99" max="9999" placeholder="例: 15" required>
             </div>
             <div>
                 <label for="new-rank-label">肩書名</label>
@@ -82,7 +82,7 @@
             </div>
             <div>
                 <label for="new-rank-fee">手数料（{{CURRENCY_UNIT}}）</label>
-                <input type="number" id="new-rank-fee" name="fee" min="0" max="1000000" step="1" value="0" required>
+                <input type="text" id="new-rank-fee" name="fee" inputmode="numeric" min="0" max="1000000" value="0" required>
             </div>
             <div>
                 <label>バッジ表示・配色</label>
@@ -136,10 +136,10 @@
         <input type="text" id="sys_currency_unit" name="currency_unit" value="{{CURRENCY_UNIT}}" maxlength="10" required placeholder="円">
 
         <label for="sys_min_id_len">ログインIDの最小文字数（1〜32）</label>
-        <input type="number" id="sys_min_id_len" name="min_login_id_len" value="{{MIN_LOGIN_ID_LEN}}" inputmode="numeric" min="1" max="32" step="1" required>
+        <input type="text" id="sys_min_id_len" name="min_login_id_len" value="{{MIN_LOGIN_ID_LEN}}" inputmode="numeric" min="1" max="32" required>
 
         <label for="sys_min_pw_len">パスワードの最小文字数（1〜32）</label>
-        <input type="number" id="sys_min_pw_len" name="min_password_len" value="{{MIN_PASSWORD_LEN}}" inputmode="numeric" min="1" max="32" step="1" required>
+        <input type="text" id="sys_min_pw_len" name="min_password_len" value="{{MIN_PASSWORD_LEN}}" inputmode="numeric" min="1" max="32" required>
 
         <label class="radio-inline">
             <input type="checkbox" name="enable_tip" value="1" {{TIP_CHECKED}}>
@@ -170,15 +170,10 @@
         <span class="{{BADGE_CLASS}}">{{LABEL}}</span>
     </td>
     <td>
-        <form method="post" id="rank-form-{{RANK_VALUE}}">
-            <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
-            <input type="hidden" name="action" value="rank_save">
-            <input type="hidden" name="rank_value" value="{{RANK_VALUE}}">
-        </form>
         <input type="text" name="label" form="rank-form-{{RANK_VALUE}}" value="{{LABEL}}" maxlength="20" class="mb-0" aria-label="ランク{{RANK_VALUE}}の肩書名" required>
     </td>
     <td class="text-right">
-        <input type="number" name="fee" form="rank-form-{{RANK_VALUE}}" value="{{FEE}}" min="0" max="1000000" step="1" class="mb-0" aria-label="ランク{{RANK_VALUE}}の送金手数料" required>
+        <input type="text" name="fee" form="rank-form-{{RANK_VALUE}}" value="{{FEE}}" inputmode="numeric" min="0" max="1000000" class="mb-0 text-right" aria-label="ランク{{RANK_VALUE}}の送金手数料" required>
     </td>
     <td>
         <label class="radio-inline mb-0">
@@ -194,7 +189,12 @@
     </td>
     <td>
         <div class="inline-row mb-0">
-            <button type="submit" form="rank-form-{{RANK_VALUE}}" class="btn-sm btn-primary">保存</button>
+            <form method="post" id="rank-form-{{RANK_VALUE}}">
+                <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+                <input type="hidden" name="action" value="rank_save">
+                <input type="hidden" name="rank_value" value="{{RANK_VALUE}}">
+                <button type="submit" class="btn-sm btn-primary">保存</button>
+            </form>
             {{DELETE_CELL}}
         </div>
     </td>

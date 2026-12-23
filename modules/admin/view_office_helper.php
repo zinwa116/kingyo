@@ -128,11 +128,11 @@ function admin_build_rows_html(string $rawOfficeTpl, array $accounts, int $myRan
             } elseif ($myRank >= 200) {
                 $optionsHtml = admin_build_rank_options($rk, $myRank);
                 if ($optionsHtml !== '') {
-                    $roleCell = '<form method="post" action="' . $basePath . '/office" class="inline-row mb-0">'
+                    $roleCell = '<form method="post" action="' . $basePath . '/office" class="inline-row mb-0" data-confirm="口座番号 ' . $id . '（' . $targetLabel . '）の役割を変更しますか？">'
                         . '<input type="hidden" name="csrf_token" value="' . $csrf . '">'
                         . '<input type="hidden" name="action" value="role_rank">'
                         . '<input type="hidden" name="target_id" value="' . $id . '">'
-                        . '<select name="new_rank" class="mb-0">' . $optionsHtml . '</select>'
+                        . '<select name="new_rank" class="mb-0" aria-label="口座番号 ' . $id . '（' . $targetLabel . '）の役割">' . $optionsHtml . '</select>'
                         . '<button type="submit" class="btn-sm">変更</button>'
                         . '</form>';
                 }

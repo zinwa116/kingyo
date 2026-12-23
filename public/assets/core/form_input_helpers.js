@@ -16,14 +16,7 @@ const normalizeNumericInput = (input) => {
     }
 };
 
-document.querySelectorAll('input[type="number"], input[inputmode="numeric"]').forEach((input) => {
-    if (input.type === 'number') {
-        input.type = 'text';
-        if (!input.getAttribute('inputmode')) {
-            input.setAttribute('inputmode', 'numeric');
-        }
-    }
-
+document.querySelectorAll('input[inputmode="numeric"]').forEach((input) => {
     input.addEventListener('input', (e) => {
         if (e.isComposing) return;
         normalizeNumericInput(input);

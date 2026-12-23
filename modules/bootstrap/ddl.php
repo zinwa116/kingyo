@@ -20,10 +20,10 @@ function bootstrap_create_tables(PDO $pdo): bool
             created_at DATETIME(6) NOT NULL COMMENT '作成日時'
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='勘定科目マスタ（複式簿記の科目定義）'",
         "CREATE TABLE IF NOT EXISTS accounts (
-            id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY COMMENT '口座番号（0:中央発券勘定, 1:総裁口座, 2以降:一般・店舗口座）',
+            id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY COMMENT '口座番号（0:中央発券勘定, 1:中央発券金庫, 2以降:一般・店舗・スタッフ口座）',
             login_id VARCHAR(64) NOT NULL UNIQUE COMMENT 'ログインID',
             nickname VARCHAR(50) NOT NULL COMMENT '公開用ニックネーム・店舗名',
-            role_rank INT NOT NULL DEFAULT 0 COMMENT '権限ランク（100:一般, 400:銀行員, 700:総裁, 1000:システム管理者）',
+            role_rank INT NOT NULL DEFAULT 0 COMMENT '権限ランク（マイナス:制限, 0〜99:一般, 100〜199:インターン, 200〜299:行員, 300〜399:主任, 400〜999:役員, 1000以上:頭取）',
             auth_hash VARCHAR(255) NOT NULL COMMENT 'パスワードハッシュ',
             must_change_password TINYINT(1) NOT NULL DEFAULT 0 COMMENT '初回パスワード変更強制フラグ（1:要変更, 0:不要）',
             status ENUM('pending', 'active', 'frozen') NOT NULL DEFAULT 'active' COMMENT '口座状態（pending:承認待ち, active:有効, frozen:凍結中）',

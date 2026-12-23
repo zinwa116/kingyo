@@ -65,6 +65,7 @@ function bank_build_history_rows(array $rows, string $rowTpl, string $currencyUn
     }
 
     $basePath = bank_esc(bank_get_base_path());
+    $unitEsc = bank_esc($currencyUnit);
     $html = '';
 
     for ($i = 0; $i < $count; $i++) {
@@ -86,10 +87,10 @@ function bank_build_history_rows(array $rows, string $rowTpl, string $currencyUn
 
         if ($credit > 0) {
             $amountClass = 'text-right ok';
-            $amountText = '+' . number_format($credit) . ' ' . $currencyUnit;
+            $amountText = '+' . number_format($credit) . ' ' . $unitEsc;
         } else {
             $amountClass = 'text-right err';
-            $amountText = '-' . number_format((int)$rows[$i]['debit_amount']) . ' ' . $currencyUnit;
+            $amountText = '-' . number_format((int)$rows[$i]['debit_amount']) . ' ' . $unitEsc;
         }
 
         $memoText = '';

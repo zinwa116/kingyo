@@ -18,7 +18,7 @@
         <label for="api_service_name">連携サービス名</label>
         <input type="text" id="api_service_name" name="service_name" maxlength="64" placeholder="例：Kingyo PAY" required>
         <label for="api_merchant_id">加盟店受取口座番号（2以上）</label>
-        <input type="number" id="api_merchant_id" name="merchant_account_id" inputmode="numeric" min="2" step="1" placeholder="例：2" required>
+        <input type="text" id="api_merchant_id" name="merchant_account_id" inputmode="numeric" min="2" placeholder="例：2" required>
         <p id="merchant-name-preview" class="hint" aria-live="polite"></p>
         <button type="submit" class="mb-0">新しいAPIキーを発行する</button>
     </form>
@@ -66,10 +66,10 @@
 <!-- ================= [BLOCK: KEY_ROW] ここまでコピー ================= -->
 
 <!-- ================= [BLOCK: REVOKE_ACTION] ここからコピー ================= -->
-<form method="post" action="{{BASE_PATH}}/api_mgmt" class="inline-row mb-0" data-confirm="APIキー（ID: {{KEY_ID}}）を失効させますか？失効するとこのキーでの外部連携は即座に停止します。">
+<form method="post" action="{{BASE_PATH}}/api_mgmt" class="inline-row mb-0" data-confirm="APIキー「{{SERVICE_NAME}}（ID: {{KEY_ID}}）」を失効させますか？失効するとこのキーでの外部連携は即座に停止します。">
     <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
     <input type="hidden" name="action" value="revoke">
     <input type="hidden" name="key_id" value="{{KEY_ID}}">
-    <button type="submit" class="btn-sm btn-danger" aria-label="APIキー（ID: {{KEY_ID}}）を失効">失効</button>
+    <button type="submit" class="btn-sm btn-danger" aria-label="APIキー「{{SERVICE_NAME}}（ID: {{KEY_ID}}）」を失効">失効</button>
 </form>
 <!-- ================= [BLOCK: REVOKE_ACTION] ここまでコピー ================= -->

@@ -91,7 +91,7 @@ function api_handle_external_json(PDO $pdo): void
     }
 
     $currencyUnit = core_get_currency_unit(core_load_settings(false));
-    $scopedIdem = 'api' . $apiKeyId . '_' . hash('sha256', $idemKey);
+    $scopedIdem = hash('sha256', 'api' . $apiKeyId . '_' . $idemKey);
     $err = bank_execute_transfer($pdo, $fromId, $toId, $amount, $memo, $channelCode, $scopedIdem, $currencyUnit);
     if ($err !== '') {
         api_respond_logged($pdo, 'api_v1', $startNs, 422, ['ok' => false, 'error' => $err]);

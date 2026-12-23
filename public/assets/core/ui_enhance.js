@@ -1,10 +1,16 @@
 const closeOpenDetails = (target = null) => {
-    document.querySelectorAll('details.nav-menu[open], details.help-tip[open]').forEach((el) => {
+    document.querySelectorAll('details.menu[open], details.nav-menu[open], details.help-tip[open]').forEach((el) => {
         if (!target || !el.contains(target)) {
             el.removeAttribute('open');
         }
     });
 };
+
+document.addEventListener('pointerdown', (e) => {
+    if (e.target instanceof Node) {
+        closeOpenDetails(e.target);
+    }
+});
 
 document.addEventListener('click', (e) => {
     if (e.target instanceof Node) {
@@ -37,4 +43,3 @@ document.querySelectorAll('.pw-field-wrap').forEach((wrap) => {
 });
 
 document.querySelector('.error, .notice')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-

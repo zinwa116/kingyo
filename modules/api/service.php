@@ -82,7 +82,7 @@ function api_handle_post(PDO $pdo, array $post): array
             ':pref' => $prefix . '...',
             ':hash' => hash('sha256', $fullKey),
         ]);
-        return ['issued_key' => $fullKey, 'error' => '', 'notice' => '新しいAPIキーを発行しました。必ず今すぐ控えてください。'];
+        return ['issued_key' => $fullKey, 'error' => '', 'notice' => '新しいAPIキー（' . $name . '）を発行しました。必ず今すぐ控えてください。'];
     }
 
     if ($action === 'revoke') {
@@ -90,9 +90,18 @@ function api_handle_post(PDO $pdo, array $post): array
         if ($keyId <= 0) {
             return ['issued_key' => '', 'error' => '対象キーが不正です。', 'notice' => ''];
         }
+        $stmtName = $pdo->prepare('SELECT service_name FROM api_keys WHERE id = :id LIMIT 1');
+        $stmtName->execute([':id' => $keyId]);
+        $serviceName = (string)$stmtName->fetchColumn();
+
         $sqlRev = "UPDATE api_keys SET status = 'revoked' WHERE id = :id";
         $pdo->prepare($sqlRev)->execute([':id' => $keyId]);
-        return ['issued_key' => '', 'error' => '', 'notice' => 'APIキーを即時停止しました。'];
+
+        $label = 'ID: ' . $keyId;
+        if ($serviceName !== '') {
+            $label = $serviceName . '（ID: ' . $keyId . '）';
+        }
+        return ['issued_key' => '', 'error' => '', 'notice' => 'APIキー「' . $label . '」を即時停止しました。'];
     }
 
     if ($action === 'test') {
@@ -105,7 +114,7 @@ function api_handle_post(PDO $pdo, array $post): array
             return ['issued_key' => '', 'error' => '検証失敗：一致するAPIキーが見つかりません。', 'notice' => ''];
         }
         if ($found['status'] !== 'active') {
-            return ['issued_key' => '', 'error' => '検証失敗：このAPIキーは停止済みです。', 'notice' => ''];
+            return ['issued_key' => '', 'error' => '検証失敗：このAPIキー（' . (string)$found['service_name'] . '）は停止済みです。', 'notice' => ''];
         }
         return ['issued_key' => '', 'error' => '', 'notice' => '検証成功：有効なキーです（連携先：' . (string)$found['service_name'] . '）'];
     }

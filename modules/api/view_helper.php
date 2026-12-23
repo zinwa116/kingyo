@@ -67,14 +67,16 @@ function api_build_rows_html(string $rawMgmtTpl, array $keys, string $csrf, stri
 
     foreach ($keys as $key) {
         $keyId = (string)(int)$key['id'];
+        $serviceNameEsc = api_esc((string)$key['service_name']);
         $isActive = ($key['status'] === 'active');
 
         if ($isActive) {
             $statusBadge = '<span class="badge ok">有効</span>';
             $btnVars = [
-                '{{BASE_PATH}}'  => $basePath,
-                '{{CSRF_TOKEN}}' => $csrf,
-                '{{KEY_ID}}'     => $keyId,
+                '{{BASE_PATH}}'    => $basePath,
+                '{{CSRF_TOKEN}}'   => $csrf,
+                '{{KEY_ID}}'       => $keyId,
+                '{{SERVICE_NAME}}' => $serviceNameEsc,
             ];
             $actionHtml = strtr($btnTpl, $btnVars);
         } else {
@@ -84,7 +86,7 @@ function api_build_rows_html(string $rawMgmtTpl, array $keys, string $csrf, stri
 
         $rowVars = [
             '{{ID}}'           => $keyId,
-            '{{SERVICE_NAME}}' => api_esc((string)$key['service_name']),
+            '{{SERVICE_NAME}}' => $serviceNameEsc,
             '{{KEY_PREFIX}}'   => api_esc((string)$key['key_prefix']),
             '{{STATUS}}'       => $statusBadge,
             '{{CREATED_AT}}'   => api_esc(substr((string)$key['created_at'], 0, 16)),

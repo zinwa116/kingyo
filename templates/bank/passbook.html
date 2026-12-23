@@ -3,15 +3,14 @@
     <div class="row mb-0">
         <div>
             <p class="text-sub">口座番号</p>
-            <div>
+            <div class="inline-row mb-0">
                 <span id="my-account-no" class="text-bold">{{ACCOUNT_NO}}</span>
                 <button type="button" id="btn-copy-acc" class="btn-sm" aria-label="口座番号をコピー">コピー</button>
             </div>
         </div>
-        <div>
-            <span class="text-sub">現在の残高：</span>
-            <span id="home-balance-text" class="text-bold" data-real-balance="{{BALANCE}}">***</span>
-            <span>{{CURRENCY_UNIT}}</span>
+        <div class="text-right">
+            <p class="text-sub">現在の残高</p>
+            <p class="text-bold"><span id="home-balance-text" data-real-balance="{{BALANCE}}">***</span> {{CURRENCY_UNIT}}</p>
             <button type="button" id="btn-toggle-balance" class="btn-sm" aria-pressed="false">表示する</button>
         </div>
     </div>

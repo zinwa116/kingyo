@@ -65,7 +65,22 @@ function admin_handle_post(PDO $pdo, array $env, array $post, int $myRank, int $
         if ($err !== '') {
             return ['error' => $err, 'notice' => ''];
         }
-        return ['error' => '', 'notice' => '口座番号 ' . $toId . ' へ ' . number_format($amt) . ' ' . $unit . ' を金庫から配布しました。'];
+
+        $toStmt = $pdo->prepare('SELECT nickname, role_rank FROM accounts WHERE id = :id LIMIT 1');
+        $toStmt->execute([':id' => $toId]);
+        $toAcc = $toStmt->fetch(PDO::FETCH_ASSOC);
+        $toDisplay = '口座番号 ' . $toId;
+        if ($toAcc !== false) {
+            $toNick = (string)($toAcc['nickname'] ?? '');
+            $toRank = (int)($toAcc['role_rank'] ?? 0);
+            $toHonorific = ' 様';
+            if (core_is_staff($toRank)) {
+                $toHonorific = '';
+            }
+            $toDisplay = '口座番号 ' . $toId . '（' . $toNick . $toHonorific . '）';
+        }
+
+        return ['error' => '', 'notice' => $toDisplay . ' へ ' . number_format($amt) . ' ' . $unit . ' を金庫から配布しました。'];
     }
 
     if ($action === 'daily_close') {
@@ -89,7 +104,7 @@ function admin_handle_post(PDO $pdo, array $env, array $post, int $myRank, int $
         return ['error' => '対象口座が不正、または操作権限がありません。', 'notice' => ''];
     }
 
-    $sqlTarget = 'SELECT id, role_rank, status FROM accounts WHERE id = :id LIMIT 1';
+    $sqlTarget = 'SELECT id, nickname, role_rank, status FROM accounts WHERE id = :id LIMIT 1';
     $tStmt = $pdo->prepare($sqlTarget);
     $tStmt->execute([':id' => $targetId]);
     $target = $tStmt->fetch(PDO::FETCH_ASSOC);
@@ -101,6 +116,13 @@ function admin_handle_post(PDO $pdo, array $env, array $post, int $myRank, int $
         return ['error' => '自分と同等以上の階級の口座は操作できません。', 'notice' => ''];
     }
 
+    $targetNick = (string)($target['nickname'] ?? '');
+    $honorific = ' 様';
+    if (core_is_staff($targetRank)) {
+        $honorific = '';
+    }
+    $targetDisplay = '口座番号 ' . $targetId . '（' . $targetNick . $honorific . '）';
+
     if ($action === 'status') {
         $newStatus = (string)($post['new_status'] ?? '');
         if (!in_array($newStatus, ['active', 'frozen'], true)) {
@@ -111,9 +133,9 @@ function admin_handle_post(PDO $pdo, array $env, array $post, int $myRank, int $
         }
         $upd = $pdo->prepare('UPDATE accounts SET status = :st, updated_at = NOW(6) WHERE id = :id');
         $upd->execute([':st' => $newStatus, ':id' => $targetId]);
-        $msg = '口座番号 ' . $targetId . ' の状態を更新しました。';
+        $msg = $targetDisplay . ' の状態を更新しました。';
         if ($myRank < 200) {
-            $msg = '口座番号 ' . $targetId . ' の新規口座を承認しました。';
+            $msg = $targetDisplay . ' の新規口座を承認しました。';
         }
         return ['error' => '', 'notice' => $msg];
     }
@@ -129,7 +151,11 @@ function admin_handle_post(PDO $pdo, array $env, array $post, int $myRank, int $
         }
         $upd = $pdo->prepare('UPDATE accounts SET role_rank = :rk, updated_at = NOW(6) WHERE id = :id');
         $upd->execute([':rk' => $newRank, ':id' => $targetId]);
-        return ['error' => '', 'notice' => '口座番号 ' . $targetId . ' を「' . core_get_rank_label($newRank) . '」へ変更しました。'];
+        $nextHonorific = ' 様';
+        if (core_is_staff($newRank)) {
+            $nextHonorific = '';
+        }
+        return ['error' => '', 'notice' => '口座番号 ' . $targetId . '（' . $targetNick . $nextHonorific . '）を「' . core_get_rank_label($newRank) . '」へ変更しました。'];
     }
 
     if ($action === 'temp_password') {
@@ -142,7 +168,7 @@ function admin_handle_post(PDO $pdo, array $env, array $post, int $myRank, int $
         $tempPass = bin2hex(random_bytes(4));
         $upd = $pdo->prepare('UPDATE accounts SET auth_hash = :hash, must_change_password = 1, updated_at = NOW(6) WHERE id = :id');
         $upd->execute([':hash' => password_hash($tempPass, PASSWORD_DEFAULT), ':id' => $targetId]);
-        return ['error' => '', 'notice' => '口座番号 ' . $targetId . ' の仮パスワードを発行しました：【 ' . $tempPass . ' 】（次回ログイン時に変更必須）'];
+        return ['error' => '', 'notice' => $targetDisplay . ' の仮パスワードを発行しました：【 ' . $tempPass . ' 】（次回ログイン時に変更必須）'];
     }
 
     return ['error' => '不正な操作リクエストです。', 'notice' => ''];
