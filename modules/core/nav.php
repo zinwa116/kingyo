@@ -54,7 +54,7 @@ function core_build_nav(int $roleRank): string
         $items['office'] = '銀行窓口（管理）';
     }
     if (core_can_view_ledger($roleRank)) {
-        $items['ledger'] = '決算書・総勘定元帳';
+        $items['ledger'] = '財務諸表';
     }
     if ($roleRank >= 400) {
         $items['api_mgmt'] = '外部連携・API管理';

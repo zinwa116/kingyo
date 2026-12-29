@@ -205,5 +205,5 @@ SQL;
     ];
     $body = strtr(admin_extract_block($rawLedgerTpl, 'LEDGER_MAIN'), $reportVars);
 
-    core_render_layout($env, '決算書・総勘定元帳', core_build_nav($myRank), $body, []);
+    core_render_layout($env, '財務諸表', core_build_nav($myRank), $body, []);
 }
