@@ -10,7 +10,7 @@ if (!defined('MODULES_DIR')) {
 function bootstrap_seed_master_and_system_accounts(PDO $pdo, string $now): void
 {
     $subjects = [
-        ['1010', '発券・日銀決済勘定', 'asset', 'debit'],
+        ['1010', '発券・決済勘定', 'asset', 'debit'],
         ['2010', '普通預金', 'liability', 'credit'],
         ['4010', '受取手数料', 'revenue', 'credit'],
         ['4020', '為替差益', 'revenue', 'credit'],
