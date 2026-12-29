@@ -1,4 +1,18 @@
-Kingyo
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/f724f789-110e-43e7-8058-0189507264bc" width="18%" />
+  <img src="https://github.com/user-attachments/assets/33a2e5bf-f1d3-4ff8-ac4d-f9aa1bd4e723" width="18%" />
+  <img src="https://github.com/user-attachments/assets/b3e3838f-70b0-4541-8be3-2e07b9702e62" width="18%" />
+  <img src="https://github.com/user-attachments/assets/969334a7-89df-4eba-a2ba-8206bf154042" width="18%" />
+  <img src="https://github.com/user-attachments/assets/4977d065-bae2-412d-be94-b2799f1dc476" width="18%" />
+</p>
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/148b88da-20e4-45b1-9d33-d752321edca7" width="18%" />
+  <img src="https://github.com/user-attachments/assets/469b06ab-f79b-4c41-888c-89a258c154b1" width="18%" />
+  <img src="https://github.com/user-attachments/assets/485bfb76-e3b1-45f4-a58e-08e90e17d5fc" width="18%" />
+  <img src="https://github.com/user-attachments/assets/8c646b6a-521f-4e90-97c0-46899e975572" width="18%" />
+  <img src="https://github.com/user-attachments/assets/46351700-b1d2-4161-8f0e-d26501f2c995" width="18%" />
+</p>
+
 
 子ども用のおもちゃ（イベントや家族のおこづかい遊び）として作りました。 自分では「これ絶対面白い！」と思って作ったのですが、プレゼンで見せたら評判は最悪でした（笑）。
 それでも、どこかの文化祭やイベント、あるいは誰かの勉強の役に立つかもしれないと思い、供養も兼ねて公開します。 プログラミングの細かいところはよくわからないので、設計から実装までAIに丸投げしました。これで動くでしょうか？
